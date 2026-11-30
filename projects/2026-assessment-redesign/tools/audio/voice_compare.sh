@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 남성 화자 비교 샘플 한 번에 만들기 (Gemini TTS · Charon / Sadaltager / Orus)
+# 남성 화자 비교 샘플 한 번에 만들기 (Gemini TTS · Charon / Algieba / Sadaltager / Schedar / Orus)
 #   tools/audio/voice_compare.sh            # 프로젝트 폴더(projects/2026-assessment-redesign)에서 실행
 # 결과: media/voices/*.mp3(같은 음량 -18 LUFS) · release/voice_compare/(문장별 wav, 호출량) · voices.html(비교 청취 페이지)
 # 영상·디자인은 건드리지 않는다. 전체 33문장 합성은 화자 선택 뒤에 따로 한다.
@@ -13,8 +13,9 @@ node -e "import('./app/script.js').then(m=>console.log(JSON.stringify(m.SUBS)))"
 MODEL=$(python3 tools/audio/gemini_models.py 2> "$W/models.txt") || { cat "$W/models.txt"; echo "쓸 수 있는 TTS 모델 없음"; exit 1; }
 cat "$W/models.txt"; echo "선택 모델: $MODEL"; echo "$MODEL" > "$W/model.txt"
 export GEMINI_TTS_MODEL="$MODEL"
+VOICES="Charon Algieba Sadaltager Schedar Orus"
 
-for V in Charon Sadaltager Orus; do
+for V in $VOICES; do
   python3 tools/audio/tts_cloud.py gemini "$V" "$W/gemini_$V" "$W/subs.json" sample:4,19,30,31
 done
 
@@ -26,6 +27,6 @@ level() { # <입력> <출력>
   echo "$2: $I LUFS → -18 LUFS"
 }
 level release/ai_narration/AI내레이션_샘플.m4a media/voices/melotts_female.mp3
-for V in Charon Sadaltager Orus; do level "$W/gemini_$V/sample.wav" "media/voices/gemini_$V.mp3"; done
+for V in $VOICES; do level "$W/gemini_$V/sample.wav" "media/voices/gemini_$V.mp3"; done
 python3 tools/audio/make_voice_page.py "$W" voices.html
 echo "완료: voices.html"

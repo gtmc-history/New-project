@@ -27,15 +27,29 @@ SR = 48000
 STYLE = ('30~40대 한국인 남성 현직 교사가 동료 교사들에게 자신의 경험을 차분하게 이야기하듯 읽는다. '
          '신뢰감 있는 중저음, 자연스러운 한국어 억양. 광고 성우처럼 과장하지 않고, 뉴스 앵커처럼 딱딱하지 않으며, '
          '지나치게 감성적이지 않게. 숫자와 용어는 또박또박.')
+STYLE_EN = ('Read the Korean transcript below aloud. Speak only the transcript; never read these notes.\n'
+            "### DIRECTOR'S NOTES\n"
+            'Speaker: a Korean male schoolteacher in his 30s-40s, calmly telling fellow teachers about his own experience.\n'
+            'Voice: trustworthy, warm mid-low pitch, natural Korean intonation.\n'
+            'Avoid: exaggerated commercial voice-actor delivery, stiff news-anchor delivery, overly sentimental tone.\n'
+            'Numbers and terms: clear and distinct.')
 READ = [(r'11월 28일', '십일월 이십팔일'), (r'642건', '육백사십이 건'), (r'515행', '오백십오 행'), (r'57개', '오십칠 개'),
         (r'\bAI\b', '에이아이'), (r'AI와', '에이아이와'), (r'AI의', '에이아이의'), (r'AI가', '에이아이가')]
 def reading(s):
     for a, b in READ: s = re.sub(a, b, s)
     return s
 
-def post(url, body, headers):
-    req = urllib.request.Request(url, data=body, headers=headers, method='POST')
-    with urllib.request.urlopen(req, timeout=120) as r: return r.read()
+def post(url, body, headers, tries=6):
+    import time, urllib.error
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, data=body, headers=headers, method='POST')
+            with urllib.request.urlopen(req, timeout=180) as r: return r.read()
+        except urllib.error.HTTPError as e:  # 429(분당 한도)·5xx는 안내된 대기 뒤 다시 시도
+            if e.code not in (429, 500, 503) or k == tries - 1: raise
+            t = e.read().decode('utf-8', 'replace'); m = re.search(r'"retryDelay":\s*"(\d+)', t)
+            wait = int(m.group(1)) + 2 if m else 20 * (k + 1)
+            print(f'  HTTP {e.code} — {wait}초 뒤 다시 시도', flush=True); time.sleep(wait)
 
 def synth(text):
     """원본 오디오 바이트와 ffmpeg 입력 형식 인자를 돌려준다"""
@@ -43,7 +57,10 @@ def synth(text):
         model = os.environ.get('GEMINI_TTS_MODEL', 'gemini-2.5-flash-preview-tts')
         h = {'Content-Type': 'application/json'}
         if os.environ.get('GEMINI_API_KEY'): h['x-goog-api-key'] = os.environ['GEMINI_API_KEY']
-        body = {'contents': [{'parts': [{'text': f'{STYLE}\n다음 문장만 읽는다:\n{text}'}]}],
+        # 지시문과 대본을 머리글로 나눈다(지시문이 음성으로 읽히지 않게)
+        # 한국어 지시문은 한국어 대본과 섞여 그대로 읽히는 문제가 있어(3.8 Flash TTS·lite 모두 확인) 같은 내용을 영어 연출 노트로 준다
+        prompt = f'{STYLE_EN}\n\n#### TRANSCRIPT\n{text}'
+        body = {'contents': [{'parts': [{'text': prompt}]}],
                 'generationConfig': {'responseModalities': ['AUDIO'],
                                      'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': VOICE}}}}}
         r = json.loads(post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', json.dumps(body).encode(), h))

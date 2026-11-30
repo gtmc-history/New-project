@@ -14,7 +14,8 @@ while True:
     token = d.get('nextPageToken')
     if not token: break
 print('TTS 모델:', ', '.join(names) or '(없음)', file=sys.stderr)
-c38 = sorted(n for n in names if '3.8' in n and 'flash' in n)
+# 정확히 3.8 Flash TTS를 고른다(이름순 정렬로 lite가 먼저 잡히던 문제 수정 · lite는 지시문까지 읽어 제외)
+c38 = [n for n in names if n == 'gemini-3.8-flash-tts'] or sorted(n for n in names if '3.8' in n and 'flash' in n and 'lite' not in n)
 c25 = sorted(n for n in names if n.startswith('gemini-2.5-flash-preview-tts'))
 pick = c38 or c25
 if not pick: sys.exit(1)
