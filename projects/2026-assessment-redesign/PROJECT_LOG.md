@@ -724,6 +724,33 @@ projects/2026-assessment-redesign/
 - `release/README.md`: 외부 음성 파일 입력 규격과 합치는 절차 추가. `make_narration.py`는 문장 파일이 모두 있으면 모델 없이 배치만 하도록 바꿈(기존 결과와 바이트 단위로 같음을 확인)
 - 검토 페이지: AI판 영상(720p 미리보기) · 샘플 · 확인할 곳 · 장면표 · 검증 구분 갱신. 휴대폰 폭에서 가로로 넘치던 문제(이전 단계 기록의 비교 이미지) 수정
 
+## 16. 내레이션 화자 변경 — 한국어 성인 남성 음성 (2026-11-30, 진행 중)
+
+### 16-1. 사용자 판정과 지시
+- MeloTTS 여성 음성은 1인칭 업무 경험 영상의 제작 의도와 맞지 않음 → **한국어 성인 남성 음성으로 변경**. 기존 여성 AI판은 비교용으로만 보존.
+- 제공자: **Gemini API로 확정**(Azure·OpenAI는 이번에 쓰지 않음). 모델은 Gemini 3.8 Flash TTS 우선, 지원되지 않으면 Gemini 2.5 Flash Preview TTS.
+- 화자 3종 Charon · Sadaltager · Orus를 같은 대본(기존 23초 샘플의 문장 5·20·31·32) · 같은 낭독 지시 · 같은 음량으로 비교. 마지막 두 문장의 전달력을 중점 확인.
+- 목소리 방향: 30~40대 한국인 남성 교사가 동료 교사에게 경험을 차분하게 이야기하는 느낌 · 신뢰감 있는 중저음 · 광고 성우식 과장·뉴스 앵커식 딱딱함·과한 감성 금지 · 숫자·용어 명료.
+- API 키는 값을 출력하지 않고 존재만 확인. 실제 호출량과 비용을 기록. **전체 33문장 합성은 사용자가 화자를 고른 뒤.** 영상 재렌더링·디자인 수정 없음.
+
+### 16-2. 준비 상태(이 세션)
+- 사용자가 환경 "new-project (TTS 모델)"에 환경 변수 `GEMINI_API_KEY`를 등록함. 환경 변수는 새 세션부터 적용되어 이 세션에서는 호출하지 않음. API 호스트(generativelanguage.googleapis.com)는 현재 네트워크로 접속됨.
+- 만든 도구:
+  - `tools/audio/voice_compare.sh` — 아래 전부를 한 번에 실행(키 없으면 즉시 멈춤)
+  - `tools/audio/gemini_models.py` — 쓸 수 있는 TTS 모델 목록 확인과 선택(3.8 Flash → 2.5 Flash Preview)
+  - `tools/audio/tts_cloud.py` — 문장별 합성, 앞뒤 무음 정리, 48kHz·모노 `line_XX.wav`(배치 단계가 그대로 읽는 형식), 호출마다 `usage.jsonl`에 토큰 수 기록
+  - `tools/audio/make_voice_page.py` — 비교 청취 페이지 `voices.html`(여성 기존 샘플 + 남성 3종, 호출량·비용 표)
+- 음량 맞춤: 통합 음량을 재서 −18 LUFS가 되도록 이득만 적용(압축·속도 변경 없음, 측정 오차 ±0.5 LU).
+- 가상 데이터로 페이지 생성·음량 단계를 미리 시험함(API 호출 없음).
+
+### 16-3. 다음 세션에서 할 일
+1. `cd projects/2026-assessment-redesign && tools/audio/voice_compare.sh`
+2. 모델 목록(`release/voice_compare/models.txt`)과 선택 모델을 기록하고, 한국어 합성이 실패하면 오류 내용을 남긴다.
+3. 결과를 듣지 않은 상태이므로 자동 점검만 한다: 문장 길이, 음성 인식(Whisper)으로 되받아 적기(숫자·'기록'·'코딩'), 낭독 지시 문구가 음성에 섞여 읽히지 않았는지.
+4. `voices.html`을 비교 청취 페이지로 게시(파일: `media/voices/*.mp3`). 기존 검토 페이지 https://claude.ai/artifact/CM8y1gCmzQ82fYzQ2B9Frg 와는 별도.
+5. 호출량·비용(`release/voice_compare/usage_summary.json`)을 이 장에 기록하고 커밋·푸시. 사용자 화자 선택을 기다린다.
+6. 화자가 정해지면: `tts_cloud.py gemini <화자> <폴더> subs.json all` → `make_narration.py`(문장 파일이 있으면 모델 없이 배치만) → `subs_from_voice.py` → `make-subs.mjs` → `build-video.sh narrated`. 파일 이름은 `…_AI내레이션_남성.mp4`처럼 기존 여성판과 구분한다.
+
 ---
 
 ## 8. 결정·판정 기록
@@ -748,3 +775,4 @@ projects/2026-assessment-redesign/
 | 2026-11-30 | 4단계 | 모바일 화면 대응·성능 최적화·자동 점검(에뮬레이션) | 조건부 승인 |
 | 2026-11-30 | 5단계 | P0 수정 · 무음 원본 · 내레이션 없는 판 · 음악·효과음 · 자막 · 배포 준비 완료 / AI 내레이션판 보류(실행 권한 거부) | **사용자 최종 판정 대기 (체크포인트 5)** |
 | 2026-11-30 | 5단계 보완 | AI 내레이션판(MeloTTS-Korean 여성 화자, 임시 검토용) · 샘플 · 장면 대표 프레임 · 시간 배분표 제작. 영상 재렌더링 없음 | **사용자 판정 대기 (체크포인트 5)** — 사람 청취·실제 기기·공개 배포 미승인 |
+| 2026-11-30 | 5단계 보완 2 | 내레이션을 한국어 성인 남성 음성으로 변경, Gemini API 확정(3.8 Flash TTS 우선). 화자 3종 비교 샘플 도구 준비 | **사용자 지시** — 다음 세션에서 샘플 제작, 화자 선택 대기 |

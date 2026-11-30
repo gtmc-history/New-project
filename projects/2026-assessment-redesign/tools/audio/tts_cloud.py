@@ -47,6 +47,10 @@ def synth(text):
                 'generationConfig': {'responseModalities': ['AUDIO'],
                                      'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': VOICE}}}}}
         r = json.loads(post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', json.dumps(body).encode(), h))
+        u = r.get('usageMetadata', {})  # 호출량 기록(비용 계산용) — 키 값은 기록하지 않는다
+        with open(os.path.join(OUT, 'usage.jsonl'), 'a') as f:
+            f.write(json.dumps({'model': model, 'voice': VOICE, 'chars': len(text), 'prompt_tokens': u.get('promptTokenCount'),
+                                'output_tokens': u.get('candidatesTokenCount'), 'total_tokens': u.get('totalTokenCount')}) + '\n')
         d = r['candidates'][0]['content']['parts'][0]['inlineData']
         rate = int(re.search(r'rate=(\d+)', d.get('mimeType', '')).group(1)) if 'rate=' in d.get('mimeType', '') else 24000
         return base64.b64decode(d['data']), ['-f', 's16le', '-ar', str(rate), '-ac', '1']
