@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>견본 C · 하이브리드 다큐멘터리</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  body { background: #f1ece2; }
+  .sub { position: fixed; left: 0; right: 0; bottom: 6.5vh; text-align: center; z-index: 3;
+    font: 400 clamp(15px,1.9vw,28px)/1.5 'Noto Serif KR', serif; color: #1c2638; letter-spacing: -.01em; }
+  .sub span { background: rgba(241,236,226,.78); padding: .15em .6em; border-radius: 3px; }
+  .ed { position: fixed; left: 6vw; top: 13vh; z-index: 3; color: #1c2638; }
+  .ed .k { font: 600 clamp(10px,.85vw,13px)/1 'Pretendard Variable', sans-serif; letter-spacing: .3em; color: #1f8079; }
+  .ed .old { font: 400 clamp(18px,2.1vw,32px)/1.3 'Noto Serif KR', serif; margin-top: .9em; color: rgba(28,38,56,.42); position: relative; display: inline-block; }
+  .ed .old i { position: absolute; left: 0; top: 54%; height: 2px; background: rgba(28,38,56,.5); }
+  .ed .new { font: 700 clamp(30px,4.3vw,66px)/1.15 'Noto Serif KR', serif; letter-spacing: -.035em; margin-top: .2em; }
+  .ed .new b { color: #1f8079; font-weight: 700; }
+  .ed .note { font: 400 clamp(11px,1vw,15px)/1.6 'Pretendard Variable', sans-serif; color: rgba(28,38,56,.62); margin-top: 1.2em; max-width: 30em; }
+  .ttl { position: fixed; left: 6vw; top: 12vh; z-index: 3; color: #f7f2e8; text-shadow: 0 1px 18px rgba(0,0,0,.35); }
+  .ttl .k { font: 600 clamp(10px,.85vw,13px)/1 'Pretendard Variable', sans-serif; letter-spacing: .3em; opacity: .85; }
+  .ttl .h { font: 600 clamp(22px,2.7vw,42px)/1.2 'Noto Serif KR', serif; margin-top: .5em; letter-spacing: -.02em; }
+  .tag { background: rgba(28,38,56,.08); color: #1c2638; }
+</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="ttl" id="ttl"><div class="k">SCENE 02</div><div class="h">검토에서 예방으로</div></div>
+<div class="ed" id="ed">
+  <div class="k">업무 절차의 변화</div>
+  <div class="old" id="old">제출 후 오류 발견<i id="strike"></i></div>
+  <div class="new" id="new">제출 <b>전</b> 자가 점검</div>
+  <div class="note">명확한 규칙은 코드가, 해석이 필요한 부분은 AI가 돕습니다.<br>최종 판단과 승인은 교사가 합니다.</div>
+</div>
+<div class="sub" id="sub"></div>
+<div class="tag">견본 C · 하이브리드 다큐멘터리 · 재현 화면</div>
+<script type="module">
+import * as THREE from 'three';
+import * as C from './common.js';
+const { seg, pulse, inv, lerp, smooth, clamp } = C;
+await C.fontsReady();
+
+const NAVY = '#1c2638', TEAL = '#1f8079', IVORY = '#f1ece2';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.getElementById('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const ROOM_BG = new THREE.Color('#cdbfa8'), VOID_BG = new THREE.Color(IVORY);
+scene.background = ROOM_BG.clone();
+scene.fog = new THREE.Fog(ROOM_BG.clone(), 2.5, 7);
+const cam = new THREE.PerspectiveCamera(32, W / H, 0.01, 40);
+
+const hemi = new THREE.HemisphereLight('#fff7ea', '#b9a98f', 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff3df', 2.0);
+sun.position.set(2.2, 2.6, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 8 });
+sun.shadow.radius = 5; sun.shadow.bias = -0.0004; scene.add(sun);
+
+// ================= 현실: 낮의 교무실 책상 =================
+const room = new THREE.Group(); scene.add(room);
+const roomMats = [];
+const M = (o) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.7, ...o, transparent: true }); roomMats.push(m); return m; };
+const oak = C.canvasTex(1024, 512, (g, w, h) => {
+  const r = C.rng(8); g.fillStyle = '#b8936a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 300; i++) { const y = r() * h; g.strokeStyle = `rgba(${r() > .5 ? '90,60,35' : '230,200,160'},${0.05 + r() * 0.09})`;
+    g.lineWidth = .5 + r() * 2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .005 + i) * 5); g.stroke(); }
+}, renderer);
+const desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 1.3), M({ map: oak, roughness: 0.5 }));
+desk.position.set(0, -0.02, -0.2); desk.receiveShadow = true; room.add(desk);
+const wallT = C.canvasTex(1024, 512, (g, w, h) => {
+  g.fillStyle = '#e6dccb'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fffaf0'; g.fillRect(w * 0.66, h * 0.08, w * 0.3, h * 0.62); // 창
+  g.fillStyle = 'rgba(160,140,110,.5)'; g.fillRect(w * 0.807, h * 0.08, 6, h * 0.62); g.fillRect(w * 0.66, h * 0.39, w * 0.3, 6);
+  const r = C.rng(31); for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${150 + r() * 80},${140 + r() * 70},${120 + r() * 60},.35)`; g.fillRect(w * 0.08 + r() * w * 0.45, h * 0.12 + r() * h * 0.4, 30 + r() * 50, 40 + r() * 60); }
+}, renderer);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.6), M({ map: wallT, roughness: 1, emissive: '#ffffff', emissiveMap: wallT, emissiveIntensity: 0.12 }));
+wall.position.set(0.3, 0.9, -1.4); room.add(wall);
+const pT = C.canvasTex(256, 360, (g, w, h) => { C.paperGrain(g, w, h, '#f4efe5', 4); const r = C.rng(2);
+  g.fillStyle = 'rgba(30,40,60,.25)'; for (let y = 40; y < h - 20; y += 14) g.fillRect(24, y, (w - 48) * (.5 + r() * .5), 3); }, renderer);
+const rr = C.rng(77);
+for (const [x, z, n, ry] of [[-0.6, 0.0, 18, 0.25], [-0.42, -0.25, 8, -0.3], [0.58, 0.05, 12, 0.12], [0.8, -0.2, 26, -0.08]]) {
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.0016, 0.297), [M({ color: '#ece6da' }), M({ color: '#ece6da' }), M({ map: pT, color: '#ffffff' }), M({ color: '#ece6da' }), M({ color: '#ece6da' }), M({ color: '#ece6da' })]);
+    m.position.set(x + (rr() - .5) * .016, .001 + i * .0022, z + (rr() - .5) * .016); m.rotation.y = ry + (rr() - .5) * .1; m.castShadow = m.receiveShadow = true; room.add(m); }
+}
+const scrT = C.canvasTex(800, 450, (g, w, h) => { g.fillStyle = '#e9eef3'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f4a6b'; g.fillRect(0, 0, w, 26);
+  g.strokeStyle = 'rgba(30,50,80,.18)'; for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 34); g.lineTo(x, h); g.stroke(); }
+  for (let y = 34; y < h; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  // 메신저 알림(가상)
+  g.fillStyle = '#fff'; g.fillRect(w - 300, h - 120, 280, 100); g.strokeStyle = 'rgba(0,0,0,.15)'; g.strokeRect(w - 300, h - 120, 280, 100);
+  g.fillStyle = '#1c2638'; g.font = `600 22px 'Pretendard Variable'`; g.fillText('[메신저] 평가계획서 제출', w - 285, h - 82);
+  g.font = `400 18px 'Pretendard Variable'`; g.fillStyle = 'rgba(28,38,56,.7)'; g.fillText('첨부 1 · 수정본입니다', w - 285, h - 50); }, renderer);
+const mon = new THREE.Group();
+const bz = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.36, 0.025), M({ color: '#d8d4cc', roughness: 0.4 }));
+const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.57, 0.32), M({ map: scrT, emissive: '#ffffff', emissiveMap: scrT, emissiveIntensity: 0.35 })); sc.position.z = 0.013;
+const nk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.03), bz.material); nk.position.set(0, -0.2, -0.02);
+const ft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.16), bz.material); ft.position.y = -0.294;
+mon.add(bz, sc, nk, ft); mon.position.set(0.3, 0.3, -0.6); mon.rotation.y = -0.2; mon.traverse(o => o.castShadow = true); room.add(mon);
+const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.1, 40), M({ color: '#2c4a6e', roughness: 0.35 })); mug.position.set(-0.78, 0.05, 0.2); mug.castShadow = true; room.add(mug);
+const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 24), M({ color: '#d9d2c4' })); plantPot.position.set(1.0, 0.05, -0.45); room.add(plantPot);
+for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), M({ color: '#4f6b4a' })); lf.scale.set(0.5, 1.2, 0.3);
+  lf.position.set(1.0 + Math.cos(i) * 0.04, 0.16 + (i % 3) * 0.03, -0.45 + Math.sin(i) * 0.04); lf.rotation.z = Math.cos(i * 2) * .5; lf.castShadow = true; room.add(lf); }
+
+// ================= 추상: 종이 결의 상아색 공간 + 가는 격자 =================
+const gridT = C.canvasTex(2048, 2048, (g, w, h) => { C.paperGrain(g, w, h, IVORY, 13, .045);
+  for (let i = 0; i <= 64; i++) { const p = i / 64 * w; g.strokeStyle = i % 8 === 0 ? 'rgba(28,38,56,.2)' : 'rgba(28,38,56,.07)'; g.lineWidth = i % 8 === 0 ? 2 : 1;
+    g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); } }, renderer);
+gridT.wrapS = gridT.wrapT = THREE.RepeatWrapping; gridT.repeat.set(3, 3);
+const voidFloor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ map: gridT, roughness: 0.95, transparent: true, opacity: 0 }));
+voidFloor.rotation.x = -Math.PI / 2; voidFloor.position.set(0, -0.3, -1.5); voidFloor.receiveShadow = true; scene.add(voidFloor);
+
+// 관문(가는 선의 틀)
+function frame(z, label) {
+  const g = new THREE.Group(); const w = 0.52, h = 0.24, th = 0.006;
+  const mat = new THREE.MeshBasicMaterial({ color: NAVY, transparent: true, opacity: 0 });
+  for (const [sx, sy, px, py] of [[w, th, 0, h / 2], [w, th, 0, -h / 2], [th, h, -w / 2, 0], [th, h, w / 2, 0]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, th), mat); b.position.set(px, py, 0); g.add(b); }
+  const lt = C.canvasTex(600, 90, (c, cw, ch) => { c.fillStyle = NAVY; c.font = `600 ${ch * 0.42}px 'Pretendard Variable'`; c.textBaseline = 'middle'; c.fillText(label, 4, ch / 2); }, renderer);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.045), new THREE.MeshBasicMaterial({ map: lt, transparent: true, opacity: 0 }));
+  lab.position.set(-w / 2 + 0.15, h / 2 + 0.035, 0); g.add(lab);
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  g.add(fill);
+  g.position.set(0, 0.42, z); g.userData = { mat, lab: lab.material, fill: fill.material }; scene.add(g); return g;
+}
+const F1 = frame(-0.75, '규칙 검사 · 코드'), F2 = frame(-1.45, 'AI 검토 · 보조');
+
+// ================= 문서 =================
+const DW = 0.33, DH = 0.46;
+const docTex = C.canvasTex(1100, 1533, (g, w, h) => C.drawDocument(g, w, h, { paper: '#f7f2e7', ink: NAVY }), renderer);
+const pm = (tex) => new THREE.MeshStandardMaterial({ color: tex ? '#ffffff' : '#e3dbcb', map: tex || null, roughness: 0.9 });
+const { head, strips } = C.makeDocStrips(docTex, DW, DH, pm);
+const doc = new THREE.Group(); doc.add(head); scene.add(doc);
+doc.rotation.order = 'YXZ';
+strips.forEach(s => { s.receiveShadow = false; scene.add(s); }); head.receiveShadow = false;
+const outline = new THREE.Mesh(new THREE.PlaneGeometry(DW + 0.014, DH * 0.78 / 6 + 0.014), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0 }));
+outline.position.z = -0.004; strips[5].add(outline);
+const callT = C.canvasTex(900, 220, (g, w, h) => { g.strokeStyle = TEAL; g.lineWidth = 4; g.beginPath(); g.moveTo(0, h * 0.5); g.lineTo(w * 0.12, h * 0.5); g.stroke();
+  g.fillStyle = TEAL; g.font = `700 ${h * 0.26}px 'Noto Serif KR'`; g.textBaseline = 'middle'; g.fillText('확인 필요', w * 0.15, h * 0.3);
+  g.fillStyle = NAVY; g.font = `400 ${h * 0.18}px 'Pretendard Variable'`; g.fillText('반영 비율 합계 95% → 제출 전에 제출자가 수정', w * 0.15, h * 0.72); }, renderer);
+const callout = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.088), new THREE.MeshBasicMaterial({ map: callT, transparent: true, opacity: 0, depthWrite: false }));
+callout.position.set(DW / 2 + 0.19, 0, 0.002); strips[5].add(callout);
+const ckT = C.canvasTex(128, 128, (g) => { g.strokeStyle = NAVY; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.arc(64, 64, 50, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(38, 66); g.lineTo(58, 86); g.lineTo(92, 44); g.stroke(); }, renderer);
+const cks = strips.map(s => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.03), new THREE.MeshBasicMaterial({ map: ckT, transparent: true, opacity: 0, depthWrite: false }));
+  m.position.set(DW / 2 - 0.028, 0, 0.004); s.add(m); return m; });
+
+const KEYS = [
+  { t: 0,    pos: [-0.7, 0.2, 0.82], look: [0.0, 0.02, 0.06], fov: 30 },
+  { t: 2.8,  pos: [-0.3, 0.3, 0.78], look: [0.02, 0.06, 0.08], fov: 30 },
+  { t: 5.2,  pos: [0.05, 0.5, 1.25], look: [0.0, 0.42, 0.0], fov: 32 },
+  { t: 8.2,  pos: [1.05, 0.72, 0.85], look: [0.0, 0.4, -0.75], fov: 34 },
+  { t: 10.6, pos: [0.62, 0.55, 1.15], look: [-0.1, 0.38, -0.55], fov: 33 },
+  { t: 12,   pos: [0.6, 0.55, 1.12], look: [-0.1, 0.38, -0.55], fov: 33 },
+];
+const SUBS = [
+  [0.3, 3.0, '평가계획서를 받고, 오류를 찾아, 다시 수정을 요청하던 일.'],
+  [3.3, 6.0, '그래서 AI와 함께 코드를 작성하기 시작했습니다.'],
+  [6.2, 8.9, '명확한 규칙은 코드가 검사하고, 해석이 필요한 부분은 AI의 도움을 받았습니다.'],
+];
+const $ = (id) => document.getElementById(id);
+const tmpC = new THREE.Color();
+
+function renderAt(t) {
+  // 현실 → 추상 전환
+  const tr = seg(t, 3.2, 5.6);
+  room.position.y = -tr * 1.4;
+  roomMats.forEach(m => { m.opacity = 1 - smooth(inv(0.2, 0.8, tr)); m.depthWrite = tr < 0.5; });
+  voidFloor.material.opacity = smooth(inv(0.4, 1, tr));
+  scene.background.copy(ROOM_BG).lerp(VOID_BG, tr); scene.fog.color.copy(scene.background);
+  scene.fog.near = lerp(2.5, 3.5, tr); scene.fog.far = lerp(7, 9, tr);
+  sun.position.set(lerp(2.2, 1.2, tr), lerp(2.6, 3.4, tr), lerp(1.2, 1.8, tr));
+
+  // 문서: 책상 위 → 공중 수직
+  const lift = seg(t, 2.6, 5.0);
+  const dy = lerp(0.0035, 0.42, lift), dz = lerp(0.1, 0.0, lift);
+  const rx = lerp(-Math.PI / 2, 0, lift), ry = lerp(0.2, 0, lift);
+  doc.position.set(0, dy, dz); doc.rotation.set(rx, ry, 0);
+  const sep = seg(t, 4.8, 6.0);
+  head.position.copy(head.userData.base); head.position.y *= 1 + sep * 0.25;
+  const hb = seg(t, 8.9, 10.6); head.position.y = lerp(head.position.y, head.userData.base.y, hb); head.position.z = -2.0 * hb;
+  // 띠: 문서에 붙어 있다가 분리 → 깊이 방향으로 관문 통과
+  const m4 = new THREE.Matrix4();
+  doc.updateMatrixWorld();
+  let f1 = 0, f2 = 0;
+  strips.forEach((s, i) => {
+    const b = s.userData.base, ok = s.userData.row.ok;
+    const local = new THREE.Vector3(b.x, b.y * (1 + sep * 0.25), b.z).applyMatrix4(doc.matrixWorld);
+    s.position.copy(local); s.quaternion.copy(doc.quaternion);
+    const p = seg(t, 6.0 + i * 0.25, 6.0 + i * 0.25 + 2.4, C.easeSine);
+    const zEnd = ok ? -2.0 : -0.95;
+    s.position.z = lerp(local.z, zEnd, p);
+    // 통과한 띠는 다시 한 장으로 모인다
+    const re = ok ? seg(t, 9.0 + i * 0.08, 10.6) : 0;
+    s.position.y = lerp(s.position.y, 0.42 + b.y, re);
+    // 걸린 띠는 제출자(카메라 쪽)로 되돌아온다
+    const back = ok ? 0 : seg(t, 8.6, 10.2);
+    s.position.z = lerp(s.position.z, 0.12, back);
+    s.position.x = lerp(s.position.x, -0.2, back);
+    s.position.y += back * 0.06;
+    s.rotation.y = back * 0.35;
+    const z = s.position.z;
+    f1 = Math.max(f1, 1 - Math.min(1, Math.abs(z - F1.position.z) / 0.12));
+    f2 = Math.max(f2, 1 - Math.min(1, Math.abs(z - F2.position.z) / 0.12));
+    cks[i].material.opacity = ok ? smooth(clamp((F2.position.z - 0.05 - z) / 0.2)) * 0.9 : 0;
+  });
+  outline.material.opacity = seg(t, 8.0, 8.7);
+  callout.material.opacity = seg(t, 9.6, 10.4);
+  const gOn = smooth(inv(5.6, 6.4, t));
+  for (const [F, f] of [[F1, f1], [F2, f2]]) { F.userData.mat.opacity = gOn * 0.85; F.userData.lab.opacity = gOn; F.userData.fill.opacity = f * 0.16; }
+
+  C.applyCamera(cam, C.cameraAt(KEYS, t));
+  renderer.render(scene, cam);
+
+  C.fade($('ttl'), pulse(t, 0.2, 1.0, 2.6, 3.4), 10);
+  const sub = SUBS.find(([a, b]) => t >= a - 0.4 && t <= b + 0.4);
+  $('sub').innerHTML = sub ? `<span>${sub[2]}</span>` : '';
+  C.fade($('sub'), sub ? pulse(t, sub[0] - 0.4, sub[0], sub[1], sub[1] + 0.4) : 0, 6);
+  C.fade($('ed'), seg(t, 9.4, 10.4), 16);
+  $('strike').style.width = (seg(t, 10.2, 10.9) * 100).toFixed(1) + '%';
+}
+C.runLoop(renderAt);
+</script>
+</body>
+</html>

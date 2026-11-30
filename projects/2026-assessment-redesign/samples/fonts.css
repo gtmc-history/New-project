@@ -1,0 +1,22 @@
+/* OFL-1.1 글꼴 (출처는 PROJECT_LOG.md 5장) */
+@font-face { font-family: 'Pretendard Variable'; font-weight: 100 900; font-display: block;
+  src: url(../vendor/fonts/PretendardVariable.woff2) format('woff2-variations'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 400; font-display: block;
+  src: url(../vendor/fonts/noto-serif-kr-korean-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 600; font-display: block;
+  src: url(../vendor/fonts/noto-serif-kr-korean-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 700; font-display: block;
+  src: url(../vendor/fonts/noto-serif-kr-korean-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+00B7;
+  src: url(../vendor/fonts/noto-serif-kr-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 600; font-display: block; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+00B7;
+  src: url(../vendor/fonts/noto-serif-kr-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 700; font-display: block; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+00B7;
+  src: url(../vendor/fonts/noto-serif-kr-latin-700-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+canvas { display: block; }
+.stage { position: fixed; inset: 0; }
+.ov { position: fixed; inset: 0; pointer-events: none; }
+.tag { position: fixed; top: 18px; right: 22px; font: 600 12px/1 'Pretendard Variable', sans-serif;
+  letter-spacing: .08em; padding: 7px 10px; border-radius: 4px; opacity: .8; }
