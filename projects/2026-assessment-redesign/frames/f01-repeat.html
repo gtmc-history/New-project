@@ -43,8 +43,8 @@ const add = (m, x, y, z, rz = 0, rx = 0, ry = 0) => { m.position.set(x, y, z); m
 
 const folder = add(docMesh(folderDoc, { w: 3.7, ratio: 0.6, renderer: R }), 4.05, 2.35, 0.3, -0.035);
 const sheet  = add(docMesh(sheetDoc, { w: 4.0, ratio: 0.64, renderer: R }), 0.55, 2.05, 0.7, 0.025);
-const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '최종', seed: 7 }), { w: 2.6, renderer: R }), 3.95, -0.5, 1.15, 0.07);
-const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '수정', seed: 5 }), { w: 2.6, renderer: R }), 2.2, -0.88, 1.6, -0.045);
+const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '최종', seed: 7 }), { w: 2.6, renderer: R }), 3.95, -0.5, 1.15, 0.07);
+const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '수정', seed: 5 }), { w: 2.6, renderer: R }), 2.2, -0.88, 1.6, -0.045);
 const orig   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], state: 'error' }), { w: 2.6, renderer: R }), 0.4, -1.2, 2.05, 0.03);
 const msg    = add(docMesh(msgDoc, { w: 2.6, ratio: 1.05, renderer: R }), 5.75, -1.45, 1.85, 0.045);
 const letter = add(docMesh(letterDoc, { w: 2.0, ratio: 1.414, renderer: R }), 6.55, 1.5, 1.0, -0.06);
@@ -54,7 +54,7 @@ S.render();
 const ov = document.getElementById('ov');
 const off = (p, dx, dy = 0) => [p[0] + dx, p[1] + dy];
 const A = (m, k) => screenOf(m, m.userData.anchors[k], S.camera);
-const pts = [ off(A(orig, 'rowL0'), -22), off(A(edit, 'rowL0'), -22), off(A(finalP, 'rowL0'), -22), off(A(sheet, 'ratio'), 0, -26), off(A(letter, 'subj'), 0, -24), off(A(msg, 'subj'), 0, -30) ];
+const pts = [ off(A(orig, 'rowL0'), -22), off(A(edit, 'rowL0'), -22), off(A(finalP, 'rowL0'), -22), off(A(sheet, 'subj'), 0, -26), off(A(letter, 'subj'), 0, -24), off(A(msg, 'subj'), 0, -30) ];
 svg(ov, 'polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#1f7c75', 'stroke-width': 2.2, 'stroke-dasharray': '1 0' });
 pts.forEach(([x, y], i) => { svg(ov, 'circle', { cx: x, cy: y, r: 15, fill: '#1f7c75', stroke: '#ece6da', 'stroke-width': 3 });
   const t = svg(ov, 'text', { x, y: y + 6, 'text-anchor': 'middle', fill: '#f4efe5', 'font-family': 'Pretendard Variable', 'font-weight': 700, 'font-size': 15 }); t.textContent = i + 1; });

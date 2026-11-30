@@ -46,15 +46,15 @@ export default {
     // 문서 콜라주(최종 자리) + 등장 순서
     const add = (m, x, y, z, rz, at) => { m.userData.home = { x, y, z, rz }; m.userData.at = at; S.scene.add(m); return m; };
     const orig   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], state: 'error' }), { w: 2.6 }), 0.4, -1.2, 2.05, 0.03, 1.6);
-    const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '수정', seed: 5 }), { w: 2.6 }), 2.2, -0.88, 1.6, -0.045, 2.5);
-    const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '최종', seed: 7 }), { w: 2.6 }), 3.95, -0.5, 1.15, 0.07, 3.4);
+    const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '수정', seed: 5 }), { w: 2.6 }), 2.2, -0.88, 1.6, -0.045, 2.5);
+    const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '최종', seed: 7 }), { w: 2.6 }), 3.95, -0.5, 1.15, 0.07, 3.4);
     const sheet  = add(docMesh(sheetDoc, { w: 4.0, ratio: 0.64 }), 0.55, 2.05, 0.7, 0.025, 4.3);
     const folder = add(docMesh(folderDoc, { w: 3.7, ratio: 0.6 }), 4.05, 2.35, 0.3, -0.035, 5.0);
     const msg    = add(docMesh(msgDoc, { w: 2.6, ratio: 1.05 }), 5.75, -1.45, 1.85, 0.045, 5.8);
     const letter = add(docMesh(letterDoc, { w: 2.0, ratio: 1.414 }), 6.55, 1.5, 1.0, -0.06, 6.6);
     const docs = [orig, edit, finalP, sheet, folder, msg, letter];
     // 번호 1–6: 같은 정보가 다시 입력된 자리
-    const seq = [[orig, 'rowL0', -22, 0], [edit, 'rowL0', -22, 0], [finalP, 'rowL0', -22, 0], [sheet, 'ratio', 0, -26], [letter, 'subj', 0, -24], [msg, 'subj', 0, -30]];
+    const seq = [[orig, 'rowL0', -22, 0], [edit, 'rowL0', -22, 0], [finalP, 'rowL0', -22, 0], [sheet, 'subj', 0, -26], [letter, 'subj', 0, -24], [msg, 'subj', 0, -30]];
     const segs = seq.slice(1).map(() => svgEl(ov, 'line', { stroke: '#1f7c75', 'stroke-width': 2.2 }));
     const rings = seq.map(() => svgEl(ov, 'circle', { r: 15, fill: 'none', stroke: '#1f7c75', 'stroke-width': 2 }));
     const dots = seq.map((_, i) => { const g = svgEl(ov, 'g', {}); svgEl(g, 'circle', { r: 15, fill: '#1f7c75', stroke: '#ece6da', 'stroke-width': 3 });

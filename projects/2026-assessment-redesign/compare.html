@@ -1,4 +1,4 @@
-<title>본편 검토 4단계</title>
+<title>최종 검토 5단계</title>
 <link rel="artifact-thumbnail" href="media/thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -53,9 +53,94 @@ code { font-size: 13px; background: rgba(239,232,218,.1); padding: 1px 5px; bord
 .v3 figure { margin: 0; }
 .v3 img { width: 100%; display: block; max-width: 100%; }
 .v3 figcaption { font-size: 15px; margin-top: 10px; }
+.menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.menu a { color: var(--ink); text-decoration: none; border: 1px solid var(--rule); padding: 10px 14px; border-radius: 3px; font: 600 14px/1 var(--sans); }
+.menu a:hover, .menu a:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
+.menu a b { color: var(--teal); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.status { display: inline-block; font: 700 12px/1 var(--sans); letter-spacing: .1em; padding: 6px 8px; border-radius: 2px; }
+.status.ok { background: rgba(92,198,188,.16); color: var(--teal); } .status.hold { background: rgba(224,138,44,.16); color: var(--amber); }
+.vid video { width: 100%; aspect-ratio: 16/9; display: block; background: #000; max-width: 100%; }
+.tbl { overflow-x: auto; } .tbl table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; padding: 9px 10px; border-top: 1px solid var(--rule); vertical-align: top; }
+.tbl th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.hold-box { border: 1px solid var(--amber); padding: 18px 20px; border-radius: 3px; }
+.archive { border-top: 2px solid var(--rule); padding-top: 40px; opacity: .92; }
 </style>
 
 <div class="wrap">
+  <header>
+    <div class="k">5단계 · 최종 검토 · 체크포인트 5</div>
+    <h1>2026, 교사가 학교의 일을 다시 설계하다</h1>
+    <p class="lead">한 역사 교사의 바이브코딩과 학교 업무 혁신 기록 · 3분 40초 · 1920×1080 · 30fps</p>
+    <nav class="menu" aria-label="검토 메뉴">
+      <a href="#ai"><b>1</b>AI 내레이션판</a><a href="#nonarr"><b>2</b>내레이션 없는 판</a><a href="#web"><b>3</b>인터랙티브 웹 본편</a>
+      <a href="#download"><b>4</b>영상 파일</a><a href="#assets"><b>5</b>대본 · 제작 자산</a><a href="#verify"><b>6</b>검증 결과</a>
+    </nav>
+  </header>
+
+  <section id="nonarr" class="vid">
+    <h2>내레이션 없는 판 <span class="status ok">완성</span></h2>
+    <video src="media/preview_nonarr_720p.mp4" controls playsinline preload="metadata" poster="release/thumbnail.jpg"></video>
+    <p class="lead" style="font-size:14px">이 페이지에서는 미리보기용 1280×720입니다. 최종 1920×1080 파일(17.3MB)은 저장소 <code>release/</code>와 대화의 첨부 파일에 있습니다. 자막 · 배경음악 · 효과음 포함, 음성 없음.</p>
+  </section>
+
+  <section id="ai">
+    <h2>AI 내레이션판 <span class="status hold">보류</span></h2>
+    <div class="hold-box">
+      <p style="margin:0">음성 모델(MeloTTS-Korean, MIT)과 실행 환경은 준비했지만, 합성 명령이 이 작업 환경의 자동 권한 검사에서 거부되어 아직 만들지 못했습니다. 권한을 허용해 주시면 문장별 합성 → 시간 배치 → <code>tools/build-video.sh narrated</code>로 영상 재렌더링 없이 바로 만들 수 있습니다.</p>
+      <p class="lead" style="font-size:14px;margin-top:10px">참고: 이 모델의 한국어 화자는 1종(KR)뿐이라 요청하신 성인 남성 음성은 고를 수 없습니다.</p>
+    </div>
+  </section>
+
+  <section id="web">
+    <h2>인터랙티브 웹 본편</h2>
+    <p style="margin-top:14px"><a class="open" href="app/index.html">본편 열기</a></p>
+    <p class="lead" style="font-size:14px">영상과 같은 타임라인입니다. 휴대폰에서는 화질 등급이 자동으로 낮아집니다(4단계).</p>
+  </section>
+
+  <section id="download">
+    <h2>영상 파일</h2>
+    <div class="tbl" style="margin-top:12px"><table>
+      <tr><th>파일</th><th>내용</th><th>규격</th><th>상태</th></tr>
+      <tr><td>2026_교사가_학교의_일을_다시_설계하다_내레이션없음.mp4</td><td>자막 · 음악 · 효과음</td><td>1920×1080 · 30fps · H.264 yuv420p · AAC 48kHz · 220.0초 · 17.3MB · −16.7 LUFS</td><td><span class="status ok">완성</span></td></tr>
+      <tr><td>video_master.mp4</td><td>자막·음향 없는 원본</td><td>1920×1080 · 30fps · 6,600프레임 · 15.8MB</td><td><span class="status ok">완성</span></td></tr>
+      <tr><td>2026_교사가_학교의_일을_다시_설계하다_AI내레이션.mp4</td><td>AI 내레이션 · 자막 · 음악 · 효과음</td><td>—</td><td><span class="status hold">보류</span></td></tr>
+    </table></div>
+    <p class="lead" style="font-size:14px">이 페이지는 15MB가 넘는 파일을 담을 수 없어, 최종 파일은 저장소 <code>projects/2026-assessment-redesign/release/</code>와 대화 첨부로 전달합니다.</p>
+  </section>
+
+  <section id="assets">
+    <h2>대본 · 제작 자산</h2>
+    <ul class="log" style="margin-top:12px">
+      <li><a href="NARRATION.md" style="color:var(--teal)">녹음용 대본(NARRATION.md)</a> — 문장 33개 · 시작·끝 시각 · 화면 문구 문장 포함</li>
+      <li><code>release/subtitles.srt</code>(자막 32줄) · <code>subtitles_burn.ass</code>(영상용 스타일) · <code>narration_timecodes.csv</code></li>
+      <li><code>release/background_music.flac</code> · <code>sound_effects.flac</code> · <code>sound_effects_cues.txt</code>(효과음 10종 28곳)</li>
+      <li><code>release/thumbnail.jpg</code>(1280×720) · <code>og-image.jpg</code>(1200×630)</li>
+      <li><code>release/README.md</code> — 본인 목소리로 바꾸는 방법(영상 재렌더링 없음) · <code>release/CREDITS.md</code> — 출처와 이용 조건</li>
+    </ul>
+    <figure style="margin:14px 0 0"><img src="release/og-image.jpg" alt="링크 미리보기 이미지" style="width:100%;max-width:600px"><figcaption>링크 미리보기(OG) 이미지</figcaption></figure>
+  </section>
+
+  <section id="verify">
+    <h2>검증 결과</h2>
+    <div class="tbl" style="margin-top:12px"><table>
+      <tr><th>항목</th><th>결과</th><th>방법</th></tr>
+      <tr><td>재생 시간 · 프레임 수</td><td>220.000초 · 6,600프레임(원본·완성본 모두)</td><td>자동(ffprobe 프레임 수 세기)</td></tr>
+      <tr><td>검은 화면 · 프레임 누락</td><td>검은 구간 0 · 누락 0(시간 고정 프레임 6,600장 모두 존재)</td><td>자동(blackdetect, 파일 수)</td></tr>
+      <tr><td>장면 전환 시점</td><td>0:30 · 1:10 · 1:40 · 2:25 · 3:05(종이 위 0.7초 편집 컷)</td><td>자동(타임라인) + 프레임 확인</td></tr>
+      <tr><td>자막과 그래픽 겹침</td><td>자막 32개 시점 모두 겹침 없음</td><td>자동 추출 프레임 육안 확인</td></tr>
+      <tr><td>자막 크기</td><td>영상용 40px → 휴대폰 가로(약 700px 폭)에서 약 15px</td><td>계산(에뮬레이션 기준)</td></tr>
+      <tr><td>음량</td><td>통합 −16.7 LUFS(목표 −16) · 최고값 목표 −1.5dBTP(loudnorm 설정)</td><td>자동(ebur128)</td></tr>
+      <tr><td>음악 종료</td><td>마지막 화음 3:33 → 3:34부터 3:40까지 서서히 사라짐</td><td>파형 확인</td></tr>
+      <tr><td>가상 데이터 · 운영 기록</td><td>원본 35%·95% → 수정 40%·100% / 642·515·57·57/57(11.28. 조회)</td><td>프레임 확인</td></tr>
+      <tr><td>개인정보</td><td>학생 이름·점수·교직원 정보·내부 주소 없음(문서는 가상 데이터)</td><td>프레임·코드 검토</td></tr>
+      <tr><td>음원 이용 조건</td><td>음악·효과음은 직접 합성 · 외부 음원 없음</td><td>CREDITS.md</td></tr>
+      <tr><td>AI 내레이션 동기화</td><td><span class="status hold">미실시</span> AI 음성이 아직 없음</td><td>—</td></tr>
+      <tr><td>처음부터 끝까지 시청</td><td>내레이션 없는 판: 소리·화면을 자동 점검으로만 확인(사람이 소리를 들어 보지는 못함)</td><td>자동</td></tr>
+      <tr><td>실제 기기</td><td><span class="status hold">미실시</span> 사용자 확인 필요</td><td>—</td></tr>
+    </table></div>
+  </section>
+  <div class="archive"><div class="k">이전 단계 기록 (참고)</div></div>
   <header>
     <div class="k">4단계 · 모바일 최적화 · 실제 휴대폰 확인 요청</div>
     <h1>교사가 학교의 일을 다시 설계하다</h1>

@@ -66,10 +66,11 @@ export function sheetDoc(g, w, h, o = {}) {
   let x = x0; cols.forEach((c, j) => { g.fillStyle = '#e6ebe7'; g.fillRect(x, y0, w * cw[j], rh); txt(g, c, x + 10, y0 + rh / 2, h * 0.026, 600, F.sans, '#2b3a33'); x += w * cw[j]; });
   rows.forEach((r, i) => { let x = x0; const y = y0 + (i + 1) * rh;
     r.forEach((c, j) => { g.strokeStyle = 'rgba(40,60,50,.14)'; g.lineWidth = 1.5; g.strokeRect(x, y, w * cw[j], rh);
-      if (r[1] === '한국사' && (j === 1 || j === 2)) { g.font = `400 ${h * .026}px ${F.sans}`; mark(g, x + 10, y + rh / 2, g.measureText(c).width, h * 0.026, COL.tealBg); }
+      if (r[1] === '한국사' && (j === 0 || j === 1)) { g.font = `400 ${h * .026}px ${F.sans}`; mark(g, x + 10, y + rh / 2, g.measureText(c).width, h * 0.026, COL.tealBg); } // 같은 정보: 학년·과목
       if (j === 5 && c) { g.fillStyle = 'rgba(217,128,42,.18)'; g.fillRect(x + 1, y + 1, w * cw[j] - 2, rh - 2); }
       txt(g, c, x + 10, y + rh / 2, h * 0.026, 400, F.sans, '#22302a');
       if (r[1] === '한국사' && j === 2) { g.font = `400 ${h * .026}px ${F.sans}`; A.ratio = [(x + 10 + g.measureText(c).width / 2) / w, (y + rh / 2) / h]; }
+      if (r[1] === '한국사' && j === 1) { g.font = `400 ${h * .026}px ${F.sans}`; A.subj = [(x + 10 + g.measureText(c).width / 2) / w, (y + rh / 2) / h]; }
       x += w * cw[j]; }); });
   return A;
 }
@@ -109,7 +110,7 @@ export function letterDoc(g, w, h) {
   g.fillStyle = COL.ink; g.fillRect(m, h * 0.165, w - 2 * m, 2);
   const lines = [['과목', SAME.subj], ['평가 비율', SAME.ratio], ['성취도', 'A · B · C · D · E']];
   lines.forEach(([k, v], i) => { const y = h * (0.24 + i * 0.075); txt(g, k, m, y, w * 0.03, 600); g.font = `400 ${w * 0.032}px ${F.serif}`;
-    const vx = m + w * 0.25, vw = g.measureText(v).width; if (i < 2) mark(g, vx, y, vw, w * 0.032, COL.tealBg); txt(g, v, vx, y, w * 0.032, 400, F.serif);
+    const vx = m + w * 0.25, vw = g.measureText(v).width; if (i === 0) mark(g, vx, y, vw, w * 0.032, COL.tealBg); txt(g, v, vx, y, w * 0.032, 400, F.serif);
     if (i === 0) A.subj = [(vx + vw / 2) / w, y / h]; if (i === 1) A.ratio = [(vx + vw / 2) / w, y / h]; });
   g.fillStyle = 'rgba(29,30,33,.16)'; for (let y = h * 0.5; y < h * 0.9; y += h * 0.035) g.fillRect(m, y, (w - 2 * m) * (0.6 + ((y * 7) % 40) / 100), 5);
   return A;
