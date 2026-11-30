@@ -22,7 +22,7 @@ const pg = await browser.newPage({ viewport: { width: +w, height: +h }, deviceSc
 const errs = [];
 pg.on('pageerror', (e) => errs.push(String(e)));
 pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-await pg.goto(`http://localhost:${port}/${page_}?t=0`);
+await pg.goto(`http://localhost:${port}/${page_}${page_.includes("?") ? "&" : "?"}t=0`);
 await pg.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
 fs.mkdirSync(outDir, { recursive: true });
 let list;

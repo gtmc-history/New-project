@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교사가 학교의 일을 다시 설계하다</title>
+<meta name="description" content="2026, 한 역사 교사의 바이브코딩과 학교 평가업무 혁신 기록">
+<link rel="stylesheet" href="../frames/ed.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="ab" id="ab">
+  <div class="layer" id="gl"></div>
+  <div class="layer" id="scenes"></div>
+  <div class="top" id="top"><span>2026, 교사가 학교의 일을 다시 설계하다</span><span class="prog" id="prog"><i></i><i></i><i></i><i></i><i></i><i></i><b id="progN">01 / 06</b></span></div>
+  <div class="hr"></div>
+</div>
+<div class="ctl" id="ctl">
+  <div class="bar" id="bar"><div class="track"></div><div class="fill" id="fill"></div></div>
+  <div class="row">
+    <button id="bPrev" aria-label="이전 장면">◀ 이전</button>
+    <button id="bPlay" aria-label="재생 또는 일시정지">재생</button>
+    <button id="bNext" aria-label="다음 장면">다음 ▶</button>
+    <span class="time" id="time">0:00 / 3:40</span>
+    <select id="sel" aria-label="장면 선택"></select>
+    <span class="sp"></span>
+    <span class="hint">스페이스 재생 · ←→ 장면 · C 자막 · H 조작부 숨김 · F 전체화면</span>
+    <button id="bCC" aria-pressed="true">자막</button>
+    <button id="bHide">조작부 숨김</button>
+    <button id="bFull">전체화면</button>
+  </div>
+</div>
+<script type="module">
+import { initRenderer, createPlayer, createSubtitles } from './core.js';
+import { SUBS } from './script.js';
+import s1 from './s1.js'; import s2 from './s2.js'; import s3 from './s3.js'; import s4 from './s4.js'; import s5 from './s5.js'; import s6 from './s6.js';
+
+await Promise.all(['200', '300', '400', '500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, '가나다 0123')));
+await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, '가나다 0123')));
+await document.fonts.ready;
+
+const ab = document.getElementById('ab');
+const fit = () => { const ui = document.getElementById('ctl').classList.contains('hide') || exportMode ? 0 : 0; const s = Math.min(innerWidth / 1920, (innerHeight - ui) / 1080);
+  ab.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - ui - 1080 * s) / 2}px) scale(${s})`; };
+const exportMode = new URLSearchParams(location.search).has('export');
+fit(); addEventListener('resize', fit);
+initRenderer(document.getElementById('gl'));
+const host = document.getElementById('scenes');
+const defs = [s1, s2, s3, s4, s5, s6];
+const scenes = defs.map(d => { const root = document.createElement('div'); root.className = 'scene'; host.appendChild(root); const S = d.build(root); return { ...d.meta, ...S, root }; });
+const subs = createSubtitles(ab, SUBS);
+const prog = [...document.querySelectorAll('#prog i')];
+const player = createPlayer({ scenes, subtitles: subs, ab, onScene: (i) => {
+  prog.forEach((p, k) => p.classList.toggle('on', k <= i)); document.getElementById('progN').textContent = `0${i + 1} / 06`;
+  ab.classList.toggle('dark', !!scenes[i].dark); sel.value = i; } });
+
+// 조작부
+const $ = (id) => document.getElementById(id), sel = $('sel');
+scenes.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `0${i + 1} ${s.title}`; sel.appendChild(o); });
+const bar = $('bar'); scenes.forEach(s => { if (!s.start) return; const k = document.createElement('div'); k.className = 'tick'; k.style.left = (s.start / player.TOTAL * 100) + '%'; bar.appendChild(k); });
+const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+addEventListener('timeupdate', (e) => { const { t, total } = e.detail; $('fill').style.width = (t / total * 100) + '%'; $('time').textContent = `${fmt(t)} / ${fmt(total)}`; $('bPlay').textContent = player.playing ? '일시정지' : '재생'; });
+const syncPlay = () => { $('bPlay').textContent = player.playing ? '일시정지' : '재생'; }; $('bPlay').onclick = () => { player.toggle(); syncPlay(); }; $('bNext').onclick = () => player.next(); $('bPrev').onclick = () => player.prev();
+sel.onchange = () => player.seek(scenes[+sel.value].start + 0.0001);
+bar.onclick = (e) => { const r = bar.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width * player.TOTAL); };
+const setCC = (v) => { subs.set(v); $('bCC').setAttribute('aria-pressed', v); };
+$('bCC').onclick = () => setCC(!subs.on);
+const hideUI = (v) => { $('ctl').classList.toggle('hide', v); };
+$('bHide').onclick = () => { manualHide = true; hideUI(true); };
+$('bFull').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); };
+addEventListener('keydown', (e) => { if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); player.toggle(); syncPlay(); } else if (e.key === 'ArrowRight') player.next(); else if (e.key === 'ArrowLeft') player.prev();
+  else if (e.key === 'c' || e.key === 'C') setCC(!subs.on); else if (e.key === 'h' || e.key === 'H') { manualHide = !$('ctl').classList.contains('hide'); hideUI(manualHide); }
+  else if (e.key === 'f' || e.key === 'F') $('bFull').onclick(); });
+// 조작부: 움직이면 나타나고, 재생 중 2.5초 동안 가만히 있으면 사라진다(자막이 가려지지 않도록)
+let idle, manualHide = false; const wake = () => { if (exportMode || manualHide) return; hideUI(false); clearTimeout(idle); idle = setTimeout(() => { if (player.playing) hideUI(true); }, 2500); };
+['mousemove', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+if (exportMode) hideUI(true);
+const qs = new URLSearchParams(location.search); if (qs.get('cc') === '0') setCC(false);
+player.start();
+</script>
+</body></html>
