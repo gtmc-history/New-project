@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>견본 D-1 · 검토에서 예방으로</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="editorial.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="dark">
+<div class="stage" id="stage"></div>
+<div class="chapter" id="chapter"><span class="n">02</span><span class="t">검토에서 예방으로</span><span class="step">업무 절차 개선</span></div>
+<div class="headline" id="headline">
+  <div class="l1" id="l1">제출 후 검토에서,</div>
+  <div class="l2" id="l2">제출 <em>전</em> 자가 점검으로.</div>
+</div>
+<div class="sub" id="sub"><span></span></div>
+<div class="mark">재현 화면 · 가상 데이터</div>
+<script type="module">
+import { THREE, C, M, PAL, createStudio, rbox, cyl, contactShadow, pathLine } from './studio.js';
+import { buildOffice, buildCheckRig, makeRowSlices, drawPlan, ROWS, HEAD } from './props.js';
+const { seg, pulse, inv, lerp, smooth, clamp, ease } = C;
+await C.fontsReady();
+
+const S = createStudio({ bg: '#c9c1b2', exposure: 0.8, fov: 30 });
+const { scene, camera } = S;
+scene.fog = new THREE.Fog('#c9c1b2', 5, 14);
+const O = buildOffice(scene);
+
+// ---- 평가계획서: 빈 양식(바탕) + 항목 조각(정보) ----
+const DW = 0.231, DH = 0.327, DZ = 0.23;
+const full = C.canvasTex(1100, 1557, (g, w, h) => drawPlan(g, w, h), S.renderer);
+const empty = C.canvasTex(1100, 1557, (g, w, h) => drawPlan(g, w, h, { emptyRows: true }), S.renderer);
+const fixedRow = C.canvasTex(1100, 1557, (g, w, h) => drawPlan(g, w, h, { fixed: true }), S.renderer);
+const edgeM = M.paper(null, '#e8e1d2');
+const headGeo = new THREE.BoxGeometry(DW, 0.0012, DH * HEAD);
+{ const uv = headGeo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - HEAD + uv.getY(k) * HEAD); }
+const page = new THREE.Mesh(headGeo, [edgeM, edgeM, M.paper(full), edgeM, edgeM, edgeM]);
+page.position.z = -DH / 2 + DH * HEAD / 2;
+page.castShadow = page.receiveShadow = true;
+const pageG = new THREE.Group(); pageG.add(page); scene.add(pageG);
+const under = C.canvasTex(256, 360, (g, w, h) => C.paperGrain(g, w, h, '#efe9dc', 4, .04));
+
+// 집게(바인더 클립)
+const clip = new THREE.Group(); const clipBody = rbox(0.038, 0.006, 0.016, 0.0025, M.charcoal('#1d1f22', 0.35)); clip.add(clipBody);
+for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.TorusGeometry(0.008, 0.0009, 8, 20, Math.PI), M.steel('#d6d8da', 0.25)); arm.position.set(s * 0.018, 0.008, -0.002); arm.rotation.y = Math.PI / 2; arm.rotation.z = Math.PI * 0.15; arm.castShadow = true; clip.add(arm); }
+clip.position.set(0, 0.006, -DH / 2 + 0.006); pageG.add(clip);
+const slices = makeRowSlices(DW, DH, full, fixedRow);
+slices.forEach(s => scene.add(s));
+const bad = slices.find(s => s.userData.row.bad);
+// 연필(제출자의 손 대신)
+const pencil = new THREE.Group();
+const pb = cyl(0.0042, 0.0042, 0.16, M.plastic('#d9a441', 0.5), 6); pb.rotation.z = Math.PI / 2; pencil.add(pb);
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0042, 0.018, 6), M.wood([0.2, 0.2], 4, '#d8b989')); tip.rotation.z = Math.PI / 2; tip.position.x = 0.089; pencil.add(tip);
+const lead = new THREE.Mesh(new THREE.ConeGeometry(0.0013, 0.005, 6), M.charcoal('#222')); lead.rotation.z = Math.PI / 2; lead.position.x = 0.1; pencil.add(lead);
+const eraser = cyl(0.0043, 0.0043, 0.012, M.plastic('#e7a7a0', 0.7), 12); eraser.rotation.z = Math.PI / 2; eraser.position.x = -0.086; pencil.add(eraser);
+pencil.traverse(o => o.castShadow = true); scene.add(pencil);
+const pencilCS = contactShadow(0.2, 0.03, 0.4); scene.add(pencilCS);
+
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(DW + 0.03, bad.userData.h + 0.03), new THREE.MeshBasicMaterial({ color: PAL.amber, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+halo.rotation.x = -Math.PI / 2; halo.position.y = -0.0009; bad.add(halo);
+const loop = pathLine([[0.02, 0.06], [-0.1, 0.2], [-0.25, 0.27], [-0.31, 0.22]], { color: '#f0a040', width: 0.007, y: 0.0015, dashed: true, dash: 0.016, gap: 0.01 });
+scene.add(loop);
+// ---- 검사 구조 ----
+const R = buildCheckRig({ z0: DZ, zRule: 0.03, zAI: -0.09, zTray: -0.235, laneW: 0.27 });
+scene.add(R.g);
+const rigParts = [R.base, ...R.rails, R.rule, R.ai, R.tray];
+const key = new THREE.SpotLight('#ffe2b8', 0, 2.2, 0.55, 0.7, 1.5);
+key.position.set(0.25, 0.9, 0.35); key.target.position.set(0, 0, -0.02); scene.add(key, key.target);
+const teal = new THREE.PointLight(PAL.tealLight, 0, 0.25, 2); scene.add(teal);
+
+// ---- 카메라 ----
+const KEYS = [
+  { t: 0.0,  pos: [-0.92, 0.15, 1.02], look: [-0.06, 0.04, 0.1], fov: 28 },
+  { t: 3.2,  pos: [-0.6, 0.3, 0.92], look: [-0.02, 0.0, 0.12], fov: 28 },
+  { t: 5.6,  pos: [-0.22, 0.78, 0.98], look: [0.0, 0.0, -0.01], fov: 29 },
+  { t: 8.2,  pos: [0.56, 0.58, 0.8], look: [-0.03, 0.02, -0.02], fov: 29 },
+  { t: 10.4, pos: [0.34, 0.52, 0.9], look: [-0.12, 0.02, 0.08], fov: 29 },
+  { t: 12.8, pos: [0.1, 1.02, 0.98], look: [-0.27, 0.0, -0.02], fov: 29 },
+  { t: 15,   pos: [0.11, 1.03, 0.99], look: [-0.27, 0.0, -0.02], fov: 29 },
+];
+const FOCUS = (t) => t < 4.5 ? [0, 0.01, DZ] : t < 9.5 ? [0, 0.02, 0.0] : t < 12 ? [-0.18, 0.02, 0.2] : [0, 0, -0.05];
+
+const SUBS = [
+  [0.5, 3.6, '그래서 AI와 함께 코드를 작성하기 시작했습니다.'],
+  [4.0, 7.8, '명확한 규칙은 코드가 검사하고, 해석이 필요한 부분은 AI의 도움을 받았습니다.'],
+  [8.2, 11.6, '그리고 업무의 순서를 바꿨습니다.'],
+];
+const $ = (id) => document.getElementById(id);
+const BG0 = new THREE.Color('#c9c1b2'), BG1 = new THREE.Color('#1f2023');
+const tmp = new THREE.Vector3();
+
+// 조각별 일정
+const TRAVEL = 1.5;
+const start = (i) => (i < 5 ? 6.0 + i * 0.4 : 8.0);
+const yLane = 0.0108;
+function sliceState(s, t) {
+  const { i, baseZ, row } = s.userData;
+  const lift = seg(t, 4.5 + i * 0.09, 5.4 + i * 0.09);
+  let x = 0, y = 0.0018 + lift * (0.03 + (5 - i) * 0.007), z = DZ + baseZ * (1 + lift * 0.35), rx = 0, ry = 0, rz = 0;
+  rx = -lift * 0.05;
+  // 차례가 되면 레일 위로 내려앉아 이동
+  const settle = seg(t, start(i) - 0.45, start(i));
+  y = lerp(y, yLane, settle); z = lerp(z, DZ + baseZ, settle); rx = lerp(rx, 0, settle);
+  const tray = R.trayZ, order = row.bad ? 5 : i;
+  if (!row.bad) {
+    const p = seg(t, start(i), start(i) + TRAVEL, C.easeSine);
+    z = lerp(DZ + baseZ, tray, p);
+    const drop = seg(t, start(i) + TRAVEL - 0.25, start(i) + TRAVEL);
+    y = lerp(y, 0.008 + order * 0.0014, drop);
+  } else {
+    // 1) 규칙 판까지 진행 후 멈춤
+    const p1 = seg(t, start(i), start(i) + 0.55, C.easeOut);
+    const zStop = R.rule.position.z + s.userData.h / 2 + 0.012;
+    z = lerp(DZ + baseZ, zStop, p1);
+    // 2) 제출자 쪽으로 되돌아감(호를 그리며)
+    const back = seg(t, 9.0, 9.9);
+    const home = [-0.29, 0.0025, 0.24];
+    x = lerp(x, home[0], back); z = lerp(z, home[2], back); y = lerp(y, home[1], back) + Math.sin(back * Math.PI) * 0.07;
+    ry = lerp(0, 0.18, back);
+    // 3) 수정 후 다시 레일로 → 두 판 통과 → 접수함
+    const again = seg(t, 10.8, 11.3);
+    x = lerp(x, 0, again); z = lerp(z, DZ + 0.02, again); y = lerp(y, yLane, again) + Math.sin(again * Math.PI) * 0.04; ry = lerp(ry, 0, again);
+    const p2 = seg(t, 11.3, 12.5, C.easeSine);
+    z = lerp(z, tray, p2);
+    y = lerp(y, 0.008 + order * 0.0014, seg(t, 12.25, 12.5));
+  }
+  s.position.set(x, y, z); s.rotation.set(rx, ry, rz);
+}
+
+function renderAt(t) {
+  // 공간 변화: 교무실 → 검사 구조 (배경이 차콜로 물러남)
+  const tr = seg(t, 3.9, 6.4);
+  scene.background.copy(BG0).lerp(BG1, tr); scene.fog.color.copy(scene.background);
+  scene.fog.near = lerp(5, 1.05, tr); scene.fog.far = lerp(14, 2.2, tr);
+  O.hemi.intensity = lerp(0.55, 0.16, tr); O.sun.intensity = lerp(3.4, 2.5, tr); O.fill.intensity = lerp(0.35, 0.05, tr);
+  key.intensity = tr * 1.5;
+  // 책상 위 소품: 레일이 자랄 자리를 비켜 준다
+  // 검사 구조가 책상에서 솟아오름
+  const grow = (a, b) => seg(t, a, b, C.easeOut);
+  R.base.scale.set(1, 1, Math.max(0.001, grow(4.2, 5.4))); R.base.position.y = 0.002;
+  R.rails.forEach(r => { r.scale.set(1, Math.max(0.001, grow(4.3, 5.2)), Math.max(0.001, grow(4.3, 5.6))); });
+  const rg = grow(4.8, 5.8), ag = grow(5.1, 6.1), tg = grow(5.3, 6.3);
+  R.rule.scale.set(1, Math.max(0.001, rg), 1); R.ai.scale.set(1, Math.max(0.001, ag), 1);
+  R.tray.scale.set(1, Math.max(0.001, tg), 1); R.tray.visible = tg > 0.01; R.rule.visible = rg > 0.01; R.ai.visible = ag > 0.01;
+
+  // 문서 조각
+  slices.forEach(s => sliceState(s, t));
+  // 빈 양식(머리말)은 마지막에 접수함 위로 덮인다 = 제출 완료
+  { // 머리말 띠: 맨 먼저 떠올라 접수함으로 (문서의 바탕)
+    const lift = seg(t, 4.4, 5.2), settle = seg(t, 5.15, 5.6), p = seg(t, 5.6, 5.6 + TRAVEL, C.easeSine);
+    const y = lerp(0.0006 + lift * 0.075, yLane, settle);
+    const zt = lerp(DZ, R.trayZ - (DH * HEAD) / 2 + 0.06, p);
+    pageG.position.set(0, lerp(y, 0.0068, seg(t, 5.6 + TRAVEL - 0.25, 5.6 + TRAVEL)), zt);
+    pageG.rotation.x = -lift * (1 - settle) * 0.05;
+  }
+
+  // 스캔 빛: 조각이 판 아래 틈을 지날 때
+  let sr = 0, sa = 0;
+  slices.forEach(s => { s.getWorldPosition(tmp);
+    sr = Math.max(sr, 1 - Math.min(1, Math.abs(tmp.z - R.rule.position.z) / 0.04));
+    sa = Math.max(sa, 1 - Math.min(1, Math.abs(tmp.z - R.ai.position.z) / 0.04)); });
+  R.rule.userData.scan.scale.x = 0.2 + sr * 0.8; R.ai.userData.scan.scale.x = 0.2 + sa * 0.8;
+  R.rule.userData.scan.visible = rg > 0.9; R.ai.userData.scan.visible = ag > 0.9;
+  teal.position.set(0, 0.04, sr > sa ? R.rule.position.z : R.ai.position.z); teal.intensity = Math.max(sr, sa) * 0.12 * (rg > 0.9 ? 1 : 0);
+
+  // 오류: 주황 경고(오류 항목에만)
+  const warnOn = pulse(t, 8.5, 8.75, 10.2, 10.6);
+  R.warn.intensity = 0; R.ruleLine.material.opacity = warnOn;
+  halo.material.opacity = warnOn * 0.9;
+  loop.userData.draw(seg(t, 9.0, 9.9, C.easeSine)); loop.userData.mat.opacity = 1 - seg(t, 11.4, 12.2);
+  loop.visible = t > 9.0;
+  bad.material[2].emissive = new THREE.Color(PAL.amber); bad.material[2].emissiveIntensity = warnOn * 0.22;
+  // 연필: 제출자가 직접 고친다
+  const pen = seg(t, 9.8, 10.2), stroke = inv(10.2, 10.75, t), away = seg(t, 10.75, 11.1);
+  const px = lerp(-0.42, -0.2, pen) + Math.sin(stroke * Math.PI * 4) * 0.012 * (stroke > 0 && stroke < 1 ? 1 : 0) - away * 0.2;
+  pencil.position.set(px, 0.0042 + pen * 0.02 * (1 - away), lerp(0.3, 0.24, pen) + away * 0.04);
+  pencil.rotation.set(0, lerp(1.25, 0.9, pen), lerp(0, -0.35, pen * (1 - away)));
+  pencilCS.position.set(pencil.position.x, 0.0006, pencil.position.z); pencilCS.rotation.z = -pencil.rotation.y;
+  if (t >= 10.45 && bad.userData.top.map !== fixedRow) { bad.userData.top.map = fixedRow; bad.userData.top.needsUpdate = true; }
+  if (t < 10.45 && bad.userData.top.map !== full) { bad.userData.top.map = full; bad.userData.top.needsUpdate = true; }
+
+  C.applyCamera(camera, C.cameraAt(KEYS, t));
+  S.render(t, { focusAt: FOCUS(t), aperture: lerp(0.004, 0.0018, tr), vignette: lerp(0.28, 0.4, tr), warmth: 0.25 });
+
+  // 타이포
+  C.fade($('chapter'), pulse(t, 0.3, 1.1, 3.4, 4.2), 8);
+  const s = SUBS.find(([a, b]) => t >= a - 0.4 && t <= b + 0.4);
+  $('sub').firstChild.textContent = s ? s[2] : '';
+  C.fade($('sub'), s ? pulse(t, s[0] - 0.4, s[0], s[1], s[1] + 0.4) : 0, 6);
+  $('headline').style.setProperty('--hl', seg(t, 12.5, 13.2).toFixed(3));
+  C.fade($('l1'), seg(t, 12.7, 13.4), 18);
+  C.fade($('l2'), seg(t, 13.2, 13.9), 18);
+}
+C.runLoop(renderAt, 15);
+</script>
+</body>
+</html>

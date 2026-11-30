@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>견본 D-2 · 도구가 시스템이 되다</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="editorial.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="dark">
+<div class="stage" id="stage"></div>
+<div class="chapter" id="chapter"><span class="n">04</span><span class="t">도구가 시스템이 되다</span><span class="step">개별 프로그램의 연결</span></div>
+<div class="legend" id="legend">
+  <div><i class="solid"></i>실제 연결</div><div><i class="dash"></i>구축 예정 연결</div>
+  <div><i class="blk"></i>운영 중</div><div><i class="scf"></i>개발 · 검증 중</div>
+</div>
+<div class="headline" id="headline">
+  <div class="l1" id="l1">도구를 만드는 것에서</div>
+  <div class="l2" id="l2">업무를 <em>설계</em>하는 것으로.</div>
+</div>
+<div class="sub" id="sub"><span></span></div>
+<div class="mark">재현 화면 · 운영 기록 외 가상 데이터</div>
+<style>
+  .legend { position: fixed; right: 2.2vw; bottom: 5vh; z-index: 3; display: grid; grid-template-columns: auto auto; gap: .5em 1.6em;
+    font: 500 clamp(10px, .82vw, 13px)/1.2 'Pretendard Variable', sans-serif; color: rgba(241,235,223,.8); }
+  .legend i { display: inline-block; width: 26px; height: 0; vertical-align: middle; margin-right: .6em; }
+  .legend .solid { border-top: 2px solid #5cc6bc; } .legend .dash { border-top: 2px dashed rgba(241,235,223,.8); }
+  .legend .blk { width: 12px; height: 12px; background: #e9e1d2; border-radius: 2px; }
+  .legend .scf { width: 12px; height: 12px; border: 1.5px dashed #e9e1d2; border-radius: 2px; }
+</style>
+<script type="module">
+import { THREE, C, M, PAL, createStudio, rbox, cyl, contactShadow, paperStack, textPlane, pathLine, SERIF, SANS } from './studio.js';
+import { buildCheckRig, makeRowSlices, drawPlan, HEAD } from './props.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+const { seg, pulse, inv, lerp, smooth, clamp } = C;
+await C.fontsReady();
+const font = await new Promise((res) => new FontLoader().load('../vendor/three/addons/fonts/droid_serif_bold_digits.json', res));
+
+const S = createStudio({ bg: '#17181b', exposure: 0.95, fov: 34 });
+const { scene, camera, renderer } = S;
+scene.fog = new THREE.Fog('#17181b', 14, 42);
+scene.environmentIntensity = 0.25;
+
+// ---------- 홀: 큰 차콜 콘크리트 바닥 ----------
+const conc = C.canvasTex(2048, 2048, (g, w, h) => { g.fillStyle = '#34353a'; g.fillRect(0, 0, w, h); const r = C.rng(41);
+  for (let i = 0; i < 26000; i++) { const v = r(); g.fillStyle = v > .5 ? `rgba(255,255,255,${.018 * r()})` : `rgba(0,0,0,${.04 * r()})`; const s = 1 + r() * 4; g.fillRect(r() * w, r() * h, s, s); }
+  for (let i = 0; i < 40; i++) { const x = r() * w, y = r() * h, gr = g.createRadialGradient(x, y, 0, x, y, 80 + r() * 220); gr.addColorStop(0, 'rgba(0,0,0,.06)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (let p = 0; p <= w; p += w / 4) { g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); } });
+conc.wrapS = conc.wrapT = THREE.RepeatWrapping; conc.repeat.set(6, 6);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: conc, roughness: 0.82, metalness: 0, envMapIntensity: 0.35 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// 홀의 규모를 알려 주는 기둥 열
+{ const colM = M.charcoal('#4a4b50', 0.9); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + 0.1; const c = rbox(0.8, 11, 0.8, 0.05, colM); c.position.set(Math.cos(a) * 17, 5.5, Math.sin(a) * 17); scene.add(c); } }
+// 위에서 비스듬히 떨어지는 천창 빛
+scene.add(new THREE.HemisphereLight('#8a96a6', '#141416', 0.32));
+const sky = new THREE.DirectionalLight('#ffe2bd', 1.25); sky.position.set(-9, 16, -6); sky.target.position.set(0, 0, 0);
+sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); Object.assign(sky.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 2, far: 45 });
+sky.shadow.bias = -0.0004; sky.shadow.normalBias = 0.02; sky.shadow.radius = 4; scene.add(sky, sky.target);
+
+// ---------- 배치: 연간 흐름(말굽 모양), 남쪽이 열려 있다 ----------
+const R_IN = 6.4, R_OUT = 9.3;
+const polar = (r, deg) => { const a = deg * Math.PI / 180; return new THREE.Vector3(-r * Math.sin(a), 0, r * Math.cos(a)); };
+// kind: portal(포털 운영) / separate(별도 운영) / tool(독립 도구·개선 중) / dev(관리자 배포·검증 중)
+const ST = [
+  { name: '평가계획서 검사', sub: '분할·취합 · 제출 전 검사 · AI 검토 · 승인 현황', kind: 'portal', deg: 42, when: '3·8월' },
+  { name: '출제 협의', sub: '협의 · 협의록 생성', kind: 'portal', deg: 78, when: '4·9월' },
+  { name: '시험 인쇄 · 교차 검토', sub: '인쇄 일정 · 원안지 교차 검토', kind: 'separate', deg: 112, when: '4·6·9·11월' },
+  { name: '정기시험 추정분할점수', sub: '성취도 기준선 관리', kind: 'portal', deg: 146, when: '정기시험' },
+  { name: '정기시험 결과분석', sub: '통계표 · 분포', kind: 'portal', deg: 182, when: '5·10월' },
+  { name: '수행평가 급간 검사', sub: '허용점수 × 입력 점수', kind: 'tool', deg: 216, when: '학기말' },
+  { name: '학기말 추정분할점수 취합', sub: '학년별 일괄 취합', kind: 'separate', deg: 250, when: '7월' },
+  { name: '성취도 안내 가정통신문', sub: '학년별 자동 생성', kind: 'separate', deg: 284, when: '7월' },
+  { name: '학기말 결과분석 협의록', sub: '11.27. 관리자 배포', kind: 'dev', deg: 318, when: '11월' },
+];
+const STATUS = { portal: '포털 · 운영 중', separate: '별도 프로그램 · 운영 중', tool: '독립 도구 · 배포 후 개선 중', dev: '관리자 배포 · 검증 중' };
+ST.forEach(s => { s.r = s.kind === 'portal' ? R_IN : R_OUT; s.p = polar(s.r, s.deg); });
+
+const walnut = M.wood([3, 1], 9, '#6e4c30'), oak = M.wood([1, 1], 3, '#a77d4e'), stone = M.charcoal('#cfc8bb', 0.85);
+const ivoryM = M.plastic('#ebe4d6', 0.55), charM = M.charcoal('#2a2c30', 0.45), steel = M.steel('#b8bdc2', 0.3), tealM = new THREE.MeshBasicMaterial({ color: PAL.tealLight, toneMapped: false });
+const amberM = new THREE.MeshStandardMaterial({ color: '#e08a2c', emissive: '#e08a2c', emissiveIntensity: 0.35, roughness: 0.4 });
+
+// 포털: 하나로 이어진 호두나무 기단(연속된 하나의 시스템)
+{
+  const a0 = (ST[0].deg - 13) * Math.PI / 180, a1 = (ST[4].deg + 13) * Math.PI / 180;
+  const shape = new THREE.Shape(); const n = 64, ri = R_IN - 1.25, ro = R_IN + 1.25;
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; const x = -ro * Math.sin(a), z = ro * Math.cos(a); i ? shape.lineTo(x, -z) : shape.moveTo(x, -z); }
+  for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; shape.lineTo(-ri * Math.sin(a), -ri * Math.cos(a)); }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 64 });
+  geo.rotateX(-Math.PI / 2);
+  const plat = new THREE.Mesh(geo, walnut); plat.castShadow = plat.receiveShadow = true; scene.add(plat);
+  const lab = textPlane(3.2, 0.32, (g, w, h) => { g.fillStyle = 'rgba(241,235,223,.75)'; g.font = `600 ${h * .45}px ${SANS}`; g.textBaseline = 'middle'; g.fillText('평가관리 포털 · 운영 중', 6, h / 2); }, 400);
+  lab.rotation.x = -Math.PI / 2; const lp = polar(R_IN + 1.0, ST[0].deg - 12); lab.position.set(lp.x + 1.3, 0.245, lp.z + 0.4); lab.rotation.z = 0; scene.add(lab);
+}
+const PLAT_Y = 0.24;
+
+// ---------- 정거장별 조형 ----------
+const stations = [];
+function stationBase(s) {
+  const g = new THREE.Group(); g.position.copy(s.p);
+  const face = Math.atan2(-s.p.x, -s.p.z); // 중심을 바라봄
+  g.userData.face = face;
+  let top = 0;
+  if (s.kind !== 'portal') {
+    const pl = rbox(2.4, 0.2, 2.4, 0.05, s.kind === 'dev' ? M.charcoal('#3a3c41', 0.7) : stone); pl.position.y = 0.1; g.add(pl);
+    const cs = contactShadow(3.4, 3.4, 0.55); cs.position.y = 0.002; g.add(cs); top = 0.2;
+  } else top = PLAT_Y;
+  const inner = new THREE.Group(); inner.position.y = top; inner.rotation.y = face; g.add(inner);
+  const spot = new THREE.SpotLight('#ffe6c6', 0, 9, 0.42, 0.7, 1.3); spot.position.set(s.p.x * 0.82, 6.5, s.p.z * 0.82); spot.target.position.copy(s.p);
+  scene.add(spot, spot.target);
+  // 바닥 이름판 (남쪽에서 읽히도록 방향 고정)
+  const lp = s.p.clone().multiplyScalar(s.kind === 'portal' ? 0.79 : 0.86);
+  const plate = textPlane(3.1, 0.84, (c, w, h) => {
+    c.fillStyle = '#f1ebdf'; c.font = `700 ${h * .27}px ${SERIF}`; c.textBaseline = 'alphabetic'; c.fillText(s.name, 4, h * .32);
+    c.font = `500 ${h * .15}px ${SANS}`; c.fillStyle = 'rgba(241,235,223,.62)'; c.fillText(s.sub, 4, h * .56);
+    const st = STATUS[s.kind]; c.font = `600 ${h * .14}px ${SANS}`; const tw = c.measureText(st).width;
+    c.strokeStyle = s.kind === 'dev' || s.kind === 'tool' ? 'rgba(241,235,223,.85)' : PAL.tealLight; c.lineWidth = 3;
+    if (s.kind === 'dev') c.setLineDash([10, 7]);
+    c.strokeRect(4, h * .7, tw + 34, h * .24); c.setLineDash([]);
+    c.fillStyle = s.kind === 'dev' || s.kind === 'tool' ? '#f1ebdf' : PAL.tealLight; c.fillText(st, 21, h * .87);
+  }, 420);
+  plate.rotation.x = -Math.PI / 2; plate.position.set(lp.x, (s.kind === 'portal' ? PLAT_Y : 0) + 0.012, lp.z);
+  if (s.kind === 'portal') plate.position.set(lp.x, 0.012, lp.z); // 기단 안쪽 바닥
+  scene.add(plate);
+  scene.add(g);
+  const o = { s, g, inner, spot, plate };
+  stations.push(o); return o;
+}
+
+// 0 평가계획서 검사 — D-1의 검사 구조를 그대로 확대
+const st0 = stationBase(ST[0]);
+const rig = buildCheckRig({ z0: 0.23, zRule: 0.03, zAI: -0.09, zTray: -0.235, laneW: 0.27, scale: 3.4 });
+st0.inner.add(rig.g); // 문서가 중심 쪽에서 들어와 바깥(접수함)으로
+const docFull = C.canvasTex(1100, 1557, (g, w, h) => drawPlan(g, w, h), renderer);
+const sl0 = makeRowSlices(0.231, 0.327, docFull, null);
+sl0.forEach(s => { s.scale.setScalar(3.4); st0.inner.add(s); });
+
+// 1 출제 협의 — 원탁, 협의록, 검토 표시
+const st1 = stationBase(ST[1]);
+{ const top = cyl(0.78, 0.78, 0.05, oak, 64); top.position.y = 0.72; st1.inner.add(top);
+  const ped = cyl(0.07, 0.09, 0.7, steel, 24); ped.position.y = 0.35; st1.inner.add(ped);
+  const foot = cyl(0.36, 0.4, 0.03, charM, 48); foot.position.y = 0.015; st1.inner.add(foot);
+  const memo = (k) => C.canvasTex(420, 594, (g, w, h) => { C.paperGrain(g, w, h, '#f4eee2', 20 + k, .04); g.fillStyle = '#23272e'; g.font = `700 ${w * .07}px ${SERIF}`; g.fillText('출제 협의록', w * .1, h * .1);
+    g.font = `400 ${w * .035}px ${SANS}`; g.globalAlpha = .6; g.fillText('재현 · 가상', w * .1, h * .15); g.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(35,39,46,.2)'; g.fillRect(w * .1, h * (.24 + i * .1), w * .6, 6); g.fillRect(w * .1, h * (.27 + i * .1), w * .45, 6);
+      if (i < 4 + k % 2) { g.strokeStyle = PAL.teal; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * .78, h * (.25 + i * .1)); g.lineTo(w * .82, h * (.28 + i * .1)); g.lineTo(w * .9, h * (.21 + i * .1)); g.stroke(); } } });
+  for (let k = 0; k < 3; k++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.002, 0.42), M.paper(memo(k))); p.position.set(-0.32 + k * 0.32, 0.747 + k * 0.002, 0.08 - Math.abs(k - 1) * 0.08); p.rotation.y = (k - 1) * 0.28; p.castShadow = p.receiveShadow = true; st1.inner.add(p); }
+  for (const a of [0.9, -0.9, 2.6]) { const ch = new THREE.Group(); const seat = rbox(0.42, 0.05, 0.42, 0.04, charM); seat.position.y = 0.45; ch.add(seat);
+    const back = rbox(0.42, 0.42, 0.04, 0.03, charM); back.position.set(0, 0.68, -0.2); ch.add(back);
+    const leg = cyl(0.025, 0.03, 0.45, steel, 12); leg.position.y = 0.225; ch.add(leg);
+    ch.position.set(Math.sin(a) * 1.05, 0, Math.cos(a) * 1.05); ch.rotation.y = a + Math.PI; st1.inner.add(ch); }
+  const cs = contactShadow(1.9, 1.9, 0.5); cs.position.y = 0.003; st1.inner.add(cs);
+}
+
+// 2 시험 인쇄 · 교차 검토 — 인쇄기와 두 묶음, 교차하는 선
+const st2 = stationBase(ST[2]);
+{ const pr = rbox(0.9, 0.42, 0.62, 0.06, M.plastic('#d9d5cc', 0.5)); pr.position.set(0, 0.21, -0.35); st2.inner.add(pr);
+  const slot = rbox(0.6, 0.02, 0.05, 0.01, charM); slot.position.set(0, 0.36, -0.03); st2.inner.add(slot);
+  const tray = rbox(0.5, 0.015, 0.3, 0.006, charM); tray.position.set(0, 0.3, 0.04); st2.inner.add(tray);
+  const pt = C.canvasTex(256, 360, (g, w, h) => { C.paperGrain(g, w, h, '#f2ecdf', 31, .04); g.fillStyle = '#23272e'; g.font = `700 ${w * .08}px ${SERIF}`; g.fillText('2학기 2회고사', w * .1, h * .1); g.fillStyle = 'rgba(35,39,46,.25)'; for (let y = h * .2; y < h * .9; y += 14) g.fillRect(w * .1, y, w * .75, 3); });
+  const a = paperStack(120, 0.42, 0.594, pt, 11); a.position.set(-0.55, 0, 0.45); a.rotation.y = 0.12; st2.inner.add(a);
+  const b = paperStack(120, 0.42, 0.594, pt, 12); b.position.set(0.55, 0, 0.45); b.rotation.y = -0.1; st2.inner.add(b);
+  st2.cross = [pathLine([[-0.55, 0.4], [0, 0.9], [0.55, 0.4]], { color: PAL.tealLight, width: 0.018, y: 0.2 }), pathLine([[0.55, 0.5], [0, 0.05], [-0.55, 0.5]], { color: PAL.tealLight, width: 0.018, y: 0.2 })];
+  st2.cross.forEach(c => st2.inner.add(c));
+}
+
+// 3 정기시험 추정분할점수 — 성취도 기준선(가로선)과 점수 분포
+const st3 = stationBase(ST[3]);
+{ const pane = rbox(1.6, 1.3, 0.03, 0.015, M.frosted(0.35, '#e9eeea')); pane.position.set(0, 0.8, -0.25); pane.castShadow = false; st3.inner.add(pane);
+  for (const sx of [-0.82, 0.82]) { const post = rbox(0.05, 1.5, 0.05, 0.012, steel); post.position.set(sx, 0.75, -0.25); st3.inner.add(post); }
+  const lines = [['A', 1.25], ['B', 1.02], ['C', 0.8], ['D', 0.58], ['E', 0.36]];
+  lines.forEach(([l, y]) => { const bar = rbox(1.5, 0.012, 0.012, 0.005, steel); bar.position.set(0, y, -0.22); st3.inner.add(bar);
+    const t = textPlane(0.12, 0.12, (g, w, h) => { g.fillStyle = '#f1ebdf'; g.font = `700 ${h * .8}px ${SERIF}`; g.textBaseline = 'middle'; g.fillText(l, 0, h * .55); }, 600); t.position.set(-0.68, y + 0.08, -0.2); st3.inner.add(t); });
+  const r = C.rng(8); const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 12, 8), ivoryM, 70); const mm = new THREE.Matrix4();
+  for (let i = 0; i < 70; i++) { const v = clamp(0.5 + (r() + r() + r() - 1.5) * 0.45, 0.02, 0.98); mm.makeTranslation(-0.55 + r() * 1.1, 0.3 + v * 1.0, -0.15 + r() * 0.08); dots.setMatrixAt(i, mm); }
+  dots.castShadow = true; st3.inner.add(dots);
+}
+
+// 4 정기시험 결과분석 — 호두나무 분포 막대 + 통계표
+const st4 = stationBase(ST[4]);
+{ const base = rbox(1.5, 0.06, 0.5, 0.02, charM); base.position.set(0, 0.03, -0.15); st4.inner.add(base);
+  const hs = [0.12, 0.26, 0.48, 0.74, 0.92, 0.8, 0.55, 0.3, 0.14];
+  st4.bars = hs.map((h, i) => { const b = rbox(0.13, h, 0.3, 0.02, M.wood([0.3, 0.6], 9 + i, '#8a6038')); b.position.set(-0.64 + i * 0.16, 0.06 + h / 2, -0.15); b.userData.h = h; st4.inner.add(b); return b; });
+  const tbl = C.canvasTex(500, 360, (g, w, h) => { C.paperGrain(g, w, h, '#f4eee2', 44, .04); g.fillStyle = '#23272e'; g.font = `700 ${h * .08}px ${SERIF}`; g.fillText('성적 통계 (가상)', w * .08, h * .12);
+    g.strokeStyle = 'rgba(35,39,46,.35)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.strokeRect(w * .08, h * (.2 + i * .12), w * .84, h * .12); }
+    g.font = `400 ${h * .055}px ${SANS}`; ['학급', '1반', '2반', '3반', '4반', '전체'].forEach((s, i) => { g.fillText(s, w * .12, h * (.27 + i * .12)); g.fillText(i ? (60 + (i * 7) % 13).toFixed(1) : '평균', w * .5, h * (.27 + i * .12)); }); });
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.002, 0.36), M.paper(tbl)); p.position.set(0.2, 0.001, 0.42); p.rotation.y = -0.15; p.castShadow = p.receiveShadow = true; st4.inner.add(p);
+}
+
+// 5 수행평가 급간 검사 — 허용점수 홈이 파인 금속판, 17점만 걸린다(주황)
+const st5 = stationBase(ST[5]);
+{ const plate = rbox(1.5, 0.06, 0.9, 0.02, steel); plate.position.set(0, 0.03, 0); st5.inner.add(plate);
+  const allowed = [20, 18, 16, 14, 12];
+  allowed.forEach((v, i) => { const slot = rbox(0.2, 0.012, 0.2, 0.01, charM); slot.position.set(-0.56 + i * 0.28, 0.061, -0.18); st5.inner.add(slot);
+    const t = textPlane(0.2, 0.1, (g, w, h) => { g.fillStyle = '#23272e'; g.font = `700 ${h * .75}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), w / 2, h * .55); }, 900, { lit: true });
+    t.rotation.x = -Math.PI / 2; t.position.set(-0.56 + i * 0.28, 0.0615, 0.0); st5.inner.add(t); });
+  const cubeTex = (v) => C.canvasTex(128, 128, (g, w, h) => { g.fillStyle = v === 17 ? '#e08a2c' : '#ece6d9'; g.fillRect(0, 0, w, h); g.fillStyle = v === 17 ? '#2b1806' : '#23272e'; g.font = `700 ${h * .52}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), w / 2, h * .56); });
+  st5.cubes = [20, 18, 16, 17, 20, 14, 18].map((v, i) => { const m = rbox(0.12, 0.12, 0.12, 0.02, new THREE.MeshStandardMaterial({ map: cubeTex(v), roughness: 0.6, emissive: v === 17 ? '#e08a2c' : '#000', emissiveIntensity: v === 17 ? 0.25 : 0 }));
+    m.userData.v = v; m.userData.i = i; st5.inner.add(m); return m; });
+  const tag = textPlane(0.5, 0.14, (g, w, h) => { g.strokeStyle = '#f1ebdf'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = '#f1ebdf'; g.font = `600 ${h * .5}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('개선 중', w / 2, h * .55); }, 600);
+  tag.position.set(0.55, 0.32, -0.36); st5.inner.add(tag);
+}
+
+// 6 학기말 추정분할점수 취합 — 학년별 파일철이 하나의 상자로
+const st6 = stationBase(ST[6]);
+{ const box = rbox(0.75, 0.32, 0.5, 0.03, oak); box.position.set(0, 0.16, -0.3); st6.inner.add(box);
+  ['1학년', '2학년', '3학년'].forEach((n, i) => { const b = rbox(0.08, 0.5, 0.38, 0.01, M.plastic(['#2f4560', '#3f5a52', '#6d5a45'][i], 0.6)); b.position.set(-0.5 + i * 0.5, 0.25, 0.45); b.rotation.y = 0.0; st6.inner.add(b);
+    const l = textPlane(0.36, 0.1, (g, w, h) => { g.fillStyle = '#f1ebdf'; g.font = `600 ${h * .6}px ${SANS}`; g.textBaseline = 'middle'; g.fillText(n, 4, h * .55); }, 600); l.position.set(-0.5 + i * 0.5 - 0.12, 0.012, 0.8); l.rotation.x = -Math.PI / 2; st6.inner.add(l); });
+  st6.lines = [-0.5, 0, 0.5].map(x => pathLine([[x, 0.45], [x * 0.5, 0.1], [0, -0.1]], { color: PAL.tealLight, width: 0.014, y: 0.01 }));
+  st6.lines.forEach(l => st6.inner.add(l));
+}
+
+// 7 성취도 안내 가정통신문 — 접힌 안내문과 봉투
+const st7 = stationBase(ST[7]);
+{ const lt = C.canvasTex(420, 594, (g, w, h) => { C.paperGrain(g, w, h, '#f6f0e4', 61, .04); g.fillStyle = '#23272e'; g.font = `700 ${w * .07}px ${SERIF}`; g.fillText('가정통신문', w * .1, h * .1);
+    g.font = `500 ${w * .036}px ${SANS}`; g.fillText('학기말 성취도 안내 (재현)', w * .1, h * .16); g.fillStyle = 'rgba(35,39,46,.22)'; for (let y = h * .24; y < h * .86; y += 18) g.fillRect(w * .1, y, w * .76, 4); });
+  [0, 1, 2].forEach(i => { const s = paperStack(70 + i * 10, 0.42, 0.594, lt, 70 + i); s.position.set(-0.55 + i * 0.55, 0, 0.05); s.rotation.y = (i - 1) * 0.06; st7.inner.add(s); });
+  const env = new THREE.MeshStandardMaterial({ color: '#e7dcc6', roughness: 0.9 });
+  for (let i = 0; i < 9; i++) { const e = rbox(0.48, 0.006, 0.24, 0.003, env); e.position.set(0.1 + (i % 3) * 0.02, 0.003 + i * 0.007, -0.5 - (i % 2) * 0.01); e.rotation.y = 0.05 * (i % 3); st7.inner.add(e); }
+  const fold = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.594, 0.002), M.paper(lt)); fold.position.set(0.0, 0.33, -0.25); fold.rotation.x = -0.25; fold.castShadow = true; st7.inner.add(fold);
+}
+
+// 8 학기말 결과분석 협의록 — 비계 속 반쯤 지어진 문서(개발·검증 중)
+const st8 = stationBase(ST[8]);
+{ const cage = new THREE.Group(); const barM = M.steel('#9aa0a6', 0.45); const W = 1.6, Hh = 1.5, D = 1.1;
+  const pts = []; for (const x of [-W / 2, 0, W / 2]) for (const z of [-D / 2, D / 2]) pts.push([x, z]);
+  pts.forEach(([x, z]) => { const p = rbox(0.03, Hh, 0.03, 0.008, barM); p.position.set(x, Hh / 2, z); cage.add(p); });
+  for (const y of [0.5, 1.0, Hh]) { for (const z of [-D / 2, D / 2]) { const b = rbox(W, 0.025, 0.025, 0.008, barM); b.position.set(0, y, z); cage.add(b); }
+    for (const x of [-W / 2, W / 2]) { const b = rbox(0.025, 0.025, D, 0.008, barM); b.position.set(x, y, 0); cage.add(b); } }
+  const diag = rbox(0.02, Math.hypot(W / 2, 0.5), 0.02, 0.006, barM); diag.position.set(-W / 4, 0.75, D / 2); diag.rotation.z = Math.atan2(W / 2, 0.5); cage.add(diag);
+  st8.inner.add(cage); st8.cage = cage;
+  const form = C.canvasTex(600, 820, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(246,240,228,.92)'; g.fillRect(0, 0, w, h * .55);
+    g.fillStyle = '#23272e'; g.font = `700 ${w * .06}px ${SERIF}`; g.fillText('학기말 결과분석 협의록', w * .08, h * .07);
+    g.strokeStyle = 'rgba(35,39,46,.45)'; g.lineWidth = 2; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) g.strokeRect(w * (.08 + j * .21), h * (.12 + i * .07), w * .21, h * .07);
+    g.font = `400 ${w * .03}px ${SANS}`; g.fillStyle = '#23272e'; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) g.fillText((55 + i * 4 + j * 3).toFixed(1), w * (.11 + j * .21), h * (.17 + i * .07));
+    g.setLineDash([12, 10]); g.strokeStyle = 'rgba(246,240,228,.7)'; g.lineWidth = 3; g.strokeRect(w * .03, h * .03, w * .94, h * .94); g.setLineDash([]);
+    g.fillStyle = 'rgba(246,240,228,.8)'; g.font = `500 ${w * .032}px ${SANS}`; g.fillText('분석 · 개선방안 — 교사 작성', w * .08, h * .66); });
+  const fp = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.23), new THREE.MeshStandardMaterial({ map: form, transparent: true, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  fp.position.set(0, 0.8, 0); st8.inner.add(fp);
+}
+
+// ---------- 연결: 실선(실제) / 점선(구축 예정) ----------
+const lift = (v) => [v.x, v.z];
+const portalIdx = [0, 1, 3, 4];
+const solid = [];
+for (let k = 0; k < portalIdx.length - 1; k++) {
+  const a = ST[portalIdx[k]], b = ST[portalIdx[k + 1]];
+  const mids = []; for (let i = 1; i < 6; i++) mids.push(lift(polar(R_IN - 0.55, a.deg + (b.deg - a.deg) * i / 6)));
+  const L = pathLine([lift(polar(R_IN - 0.55, a.deg)), ...mids, lift(polar(R_IN - 0.55, b.deg))], { color: PAL.tealLight, width: 0.05, y: PLAT_Y + 0.006 });
+  L.userData.k = k; scene.add(L); solid.push(L);
+}
+const CORE = new THREE.Vector3(0, 0, -3.6);
+const dashed = [];
+ST.forEach((s, i) => { if (s.kind === 'portal') return;
+  const toPortal = pathLine([lift(polar(R_OUT - 1.3, s.deg)), lift(polar(R_IN + 1.4, s.deg + (i === 8 ? -8 : 0)))], { dashed: true, color: '#efe8da', width: 0.04, y: 0.01, dash: 0.25, gap: 0.2 });
+  scene.add(toPortal); dashed.push(toPortal); });
+[ [polar(R_IN - 1.3, 112), CORE.clone().add(new THREE.Vector3(-0.8, 0, -0.9))], [polar(R_OUT - 1.3, ST[8].deg), CORE.clone().add(new THREE.Vector3(1.0, 0, 0.7))] ].forEach(([a, b]) => {
+  const L = pathLine([lift(a), lift(a.clone().lerp(b, 0.5)), lift(b)], { dashed: true, color: '#efe8da', width: 0.04, y: 0.008, dash: 0.25, gap: 0.2 }); scene.add(L); dashed.push(L); });
+// 공통 검사 엔진(구축 예정) — 점선 원 + 이름
+const coreRing = pathLine(Array.from({ length: 41 }, (_, i) => { const a = i / 40 * Math.PI * 2; return [CORE.x + Math.cos(a) * 1.2, CORE.z + Math.sin(a) * 1.2]; }), { dashed: true, color: '#efe8da', width: 0.04, y: 0.01, dash: 0.2, gap: 0.15 });
+scene.add(coreRing);
+const coreLab = textPlane(2.6, 0.5, (g, w, h) => { g.fillStyle = 'rgba(241,235,223,.9)'; g.textAlign = 'center'; g.font = `600 ${h * .3}px ${SANS}`; g.fillText('공통 검사 엔진 · 업무 규칙', w / 2, h * .42); g.font = `500 ${h * .22}px ${SANS}`; g.fillStyle = 'rgba(241,235,223,.6)'; g.fillText('구축 예정', w / 2, h * .82); }, 420);
+coreLab.rotation.x = -Math.PI / 2; coreLab.position.set(CORE.x, 0.012, CORE.z); scene.add(coreLab);
+// 학기마다 반복(말굽의 끝에서 처음으로)
+const cycle = pathLine([lift(polar(R_IN + 0.2, ST[8].deg + 12)), [0, R_IN + 1.6], lift(polar(R_IN + 0.2, ST[0].deg - 12))], { color: 'rgba(0,0,0,0)', width: 0.03, y: 0.008 });
+cycle.userData.mat.color.set('#8f8a80'); scene.add(cycle);
+const cycLab = textPlane(2.2, 0.3, (g, w, h) => { g.fillStyle = 'rgba(241,235,223,.55)'; g.textAlign = 'center'; g.font = `500 ${h * .5}px ${SANS}`; g.textBaseline = 'middle'; g.fillText('학기마다 반복', w / 2, h / 2); }, 420);
+cycLab.rotation.x = -Math.PI / 2; cycLab.position.set(0, 0.012, R_IN + 2.05); scene.add(cycLab);
+
+// 흐르는 데이터 조각(평가계획서에서 추출된 정보가 다음 업무로)
+const chipM = M.paper(null, '#f3ecdd');
+const chips = []; solid.forEach((L, k) => { for (let j = 0; j < 3; j++) { const c = rbox(0.26, 0.012, 0.18, 0.006, chipM); c.userData = { L, j }; scene.add(c); chips.push(c); } });
+
+// ---------- 운영 기록: 바닥에서 솟는 거대한 숫자 ----------
+const numM = new THREE.MeshStandardMaterial({ color: '#ece4d3', roughness: 0.42, metalness: 0.0, envMapIntensity: 0.8 });
+function bigNum(txt, size, x, z) {
+  const geo = new TextGeometry(txt, { font, size, depth: 0.16, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2 });
+  geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, 0);
+  const m = new THREE.Mesh(geo, numM); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true;
+  m.userData.w = bb.max.x - bb.min.x; m.userData.h = bb.max.y - bb.min.y; scene.add(m); return m;
+}
+function numLabel(main, sub, w, x, z) {
+  const p = textPlane(w, 0.86, (g, cw, ch) => { g.fillStyle = '#f1ebdf'; g.font = `600 ${ch * .32}px ${SANS}`; g.fillText(main, 4, ch * .36);
+    g.font = `500 ${ch * .2}px ${SANS}`; g.fillStyle = 'rgba(241,235,223,.62)'; g.fillText(sub, 4, ch * .78); }, 420);
+  p.rotation.x = -Math.PI / 2; p.position.set(x, 0.012, z); scene.add(p); return p;
+}
+const NUMS = [
+  { m: bigNum('642', 1.35, -1.75, -0.9), l: numLabel('제출 전 검사 이력 · 건', '고유 문서 수가 아님', 3.2, -3.05, 0.25), t: 10.9 },
+  { m: bigNum('515', 1.35, 1.75, -0.9), l: numLabel('AI 검토 기록 · 행', '기록의 행 수', 3.2, 0.45, 0.25), t: 12.0 },
+  { m: bigNum('57', 1.1, -1.9, 1.55), l: numLabel('평가계획 대상', '학년·과목 조합', 3.2, -3.05, 2.6), t: 13.05 },
+  { m: bigNum('57/57', 1.1, 1.75, 1.55), l: numLabel('최종승인 상태', '조회 시점 기준', 3.2, 0.45, 2.6), t: 14.05 },
+];
+const dateLab = textPlane(4.2, 0.4, (g, w, h) => { g.fillStyle = 'rgba(241,235,223,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${h * .5}px ${SANS}`; g.fillText('2026. 11. 28.  조회 기준 · 운영 MASTER 집계', w / 2, h * .55); }, 420);
+dateLab.rotation.x = -Math.PI / 2; dateLab.position.set(0, 0.012, 3.7); scene.add(dateLab);
+const numLight = new THREE.SpotLight('#fff0dc', 0, 14, 0.55, 0.8, 1.2); numLight.position.set(0, 8, 4); numLight.target.position.set(0, 0, 0.4); scene.add(numLight, numLight.target);
+
+// ---------- 카메라 ----------
+const P0 = ST[0].p;
+const KEYS = [
+  { t: 0,    pos: [P0.x + 1.75, 1.15, P0.z - 0.55], look: [P0.x - 0.05, 0.3, P0.z + 0.05], fov: 34 },
+  { t: 2.8,  pos: [P0.x + 2.6, 1.9, P0.z - 1.3], look: [P0.x - 0.1, 0.3, P0.z + 0.1], fov: 34 },
+  { t: 5.6,  pos: [-0.2, 6.2, 5.4], look: [-3.0, 0.3, 1.0], fov: 38 },
+  { t: 8.6,  pos: [1.6, 22.5, 19.0], look: [1.0, 0, -0.2], fov: 40 },
+  { t: 10.4, pos: [-1.6, 4.4, 4.6], look: [-1.5, 0, -0.4], fov: 38 },
+  { t: 11.6, pos: [1.6, 4.3, 4.5], look: [1.5, 0, -0.4], fov: 38 },
+  { t: 12.8, pos: [-1.4, 4.1, 6.9], look: [-1.4, 0, 1.9], fov: 38 },
+  { t: 13.9, pos: [1.6, 4.1, 7.0], look: [1.5, 0, 1.9], fov: 38 },
+  { t: 15.4, pos: [0, 8.4, 9.6], look: [0, 0, 1.0], fov: 40 },
+  { t: 17.4, pos: [8.6, 22.5, 18.6], look: [-7.6, 0, 0.4], fov: 40 },
+  { t: 20,   pos: [8.8, 22.8, 18.8], look: [-7.6, 0, 0.4], fov: 40 },
+];
+const FOCUS = (t) => t < 3.4 ? [P0.x, 0.3, P0.z] : (t > 10 && t < 15) ? [ ...(C.cameraAt(KEYS, t).look) ] : [0, 0, 0];
+const SUBS = [
+  [0.4, 3.4, '하나씩 만들던 프로그램은 점차 서로 연결되기 시작했습니다.'],
+  [3.8, 9.6, '평가계획에서 출제 협의로, 시험 준비에서 결과분석으로.'],
+  [10.0, 15.6, '11월 28일 기준, 제출 전 검사 이력 642건, AI 검토 기록 515행. 57개 평가계획 대상이 최종승인 상태에 도달했습니다.'],
+];
+const $ = (id) => document.getElementById(id);
+const tmp = new THREE.Vector3();
+
+function renderAt(t) {
+  // 정거장이 차례로 불을 켜며 드러난다
+  stations.forEach((o, k) => {
+    const on = k === 0 ? 1 : seg(t, 3.3 + k * 0.6, 4.1 + k * 0.6);
+    o.spot.intensity = on * (o.s.kind === 'dev' ? 12 : 16);
+    o.plate.material.opacity = on;
+  });
+  // 0: 문서 조각이 레일을 따라 계속 흐른다(반복)
+  sl0.forEach((s, i) => { const cyc = ((t * 0.32 + i / 6) % 1); const z = lerp(0.24, -0.22, cyc);
+    s.position.set(0, (0.012) * 3.4, z * 3.4); s.rotation.set(0, 0, 0); s.visible = cyc < 0.96; });
+  // 2: 교차 검토 선
+  st2.cross.forEach((c, i) => c.userData.draw((t * 0.4 + i * 0.5) % 1.2));
+  // 5: 점수 큐브가 홈으로 — 17만 위에 남는다
+  st5.cubes.forEach((c) => { const { v, i } = c.userData; const cyc = ((t * 0.18 + i / 7) % 1);
+    const slotI = [20, 18, 16, 14, 12].indexOf(v);
+    if (v === 17) { c.position.set(-0.56 + 1.5 * 0.28, 0.13 + 0.01 * Math.sin(t * 3), -0.18); c.rotation.y = 0.15; }
+    else { const x = -0.56 + slotI * 0.28; const drop = smooth(clamp((cyc - 0.5) * 3)); c.position.set(lerp(-0.9 + i * 0.06, x, smooth(clamp(cyc * 2))), lerp(0.4, 0.068, drop), lerp(0.3, -0.18, smooth(clamp(cyc * 2)))); c.visible = cyc < 0.92; }
+  });
+  // 6: 취합 선
+  st6.lines.forEach(l => l.userData.draw(seg(t, 5.0, 7.0)));
+  // 4: 분포 막대가 자란다
+  st4.bars.forEach((b, i) => { const g = seg(t, 5.2 + i * 0.05, 6.4 + i * 0.05); b.scale.y = Math.max(0.001, g); b.position.y = 0.06 + b.userData.h * g / 2; });
+  // 실선 연결: 그려진 뒤 데이터 조각이 흐른다
+  solid.forEach((L, k) => L.userData.draw(seg(t, 3.9 + k * 0.6, 4.9 + k * 0.6)));
+  chips.forEach((c) => { const { L, j } = c.userData; const k = L.userData.k; const on = t > 5.2 + k * 0.6;
+    c.visible = on; if (!on) return; const u = ((t - 5.2) * 0.22 + j / 3) % 1; L.userData.curve.getPointAt(u, tmp); c.position.set(tmp.x, PLAT_Y + 0.02, tmp.z);
+    L.userData.curve.getTangentAt(u, tmp); c.rotation.y = Math.atan2(tmp.x, tmp.z); });
+  // 점선(구축 예정)
+  const dsh = seg(t, 8.2, 9.8); dashed.forEach(L => L.userData.draw(dsh)); coreRing.userData.draw(seg(t, 8.6, 9.9));
+  coreLab.material.opacity = seg(t, 9.2, 9.9); cycle.userData.draw(seg(t, 7.6, 8.8)); cycLab.material.opacity = seg(t, 8.4, 9.0);
+  // 비계 속 문서: 천천히 채워지다 멈춤(검증 중)
+  st8.cage.children.forEach((b, i) => b.visible = t > 7.2 + i * 0.02);
+  // 숫자: 바닥에서 솟아오른다
+  NUMS.forEach(({ m, l, t: t0 }) => { const r = seg(t, t0, t0 + 0.9, C.easeOut); m.position.y = lerp(-0.25, 0.02, r); m.visible = r > 0;
+    l.material.opacity = seg(t, t0 + 0.4, t0 + 1.1); });
+  dateLab.material.opacity = seg(t, 15.0, 15.7);
+  numLight.intensity = seg(t, 10.3, 11.2) * 90;
+  sky.intensity = lerp(1.25, 0.9, seg(t, 10, 11));
+
+  const cam = C.cameraAt(KEYS, t);
+  C.applyCamera(camera, cam);
+  S.render(t, { focusAt: t < 3.4 ? [P0.x, 0.3, P0.z] : cam.look, aperture: t < 3.4 ? 0.0012 : 0.00025, vignette: 0.42, warmth: 0.2 });
+
+  C.fade($('chapter'), pulse(t, 0.3, 1.1, 4.0, 4.8), 8);
+  C.fade($('legend'), pulse(t, 8.4, 9.2, 10.0, 10.6), 0);
+  const s = SUBS.find(([a, b]) => t >= a - 0.4 && t <= b + 0.4);
+  $('sub').firstChild.textContent = s ? s[2] : '';
+  C.fade($('sub'), s ? pulse(t, s[0] - 0.4, s[0], s[1], s[1] + 0.4) : 0, 6);
+  $('headline').style.setProperty('--hl', seg(t, 16.4, 17.2).toFixed(3));
+  C.fade($('l1'), seg(t, 16.6, 17.3), 18); C.fade($('l2'), seg(t, 17.1, 17.8), 18);
+}
+C.runLoop(renderAt, 20);
+</script>
+</body>
+</html>

@@ -140,14 +140,14 @@ function bandMesh(tex, W, H, v0, v1, matFactory) {
 
 // ---------- 시간 제어 ----------
 // ?t=초 → 고정 렌더. window.__setTime(t) → 캡처용. 그 외 실시간 반복 재생.
-export function runLoop(renderAt) {
+export function runLoop(renderAt, dur = DUR) {
   const qs = new URLSearchParams(location.search);
   const fixed = qs.has('t') ? parseFloat(qs.get('t')) : null;
   window.__setTime = (t) => { renderAt(t); return true; };
   window.__ready = true;
   if (fixed !== null) { renderAt(fixed); return; }
   const t0 = performance.now();
-  const tick = () => { renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(tick); };
+  const tick = () => { renderAt(((performance.now() - t0) / 1000) % dur); requestAnimationFrame(tick); };
   tick();
 }
 
