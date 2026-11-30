@@ -10,6 +10,9 @@ const css = `
 .s2 .hero .k span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 .s2 .hero .k .ok { color: var(--teal); }
 .s2 .hero .field { font: 600 30px/1.2 var(--sans); letter-spacing: -.02em; margin-top: 22px; }
+.s2 .hero .field .calc { display: block; font: 500 17px/1.4 var(--sans); color: var(--ink2); margin-top: 6px; letter-spacing: 0; }
+.s2 .hero .field .calc b { color: var(--amber); font-weight: 700; }
+.s2 .burst .f small { font: 400 28px/1 var(--sans); color: var(--ink2); margin-left: 14px; }
 .s2 .hero .val { position: relative; height: 160px; margin-top: 4px; white-space: nowrap; }
 .s2 .hero .val .big { position: absolute; left: 0; bottom: 0; font: 800 168px/0.92 var(--sans); letter-spacing: -.06em; font-variant-numeric: tabular-nums; transform-origin: 0 100%; }
 .s2 .hero .val .bad { color: var(--amber); } .s2 .hero .val .good { color: var(--teal); }
@@ -63,16 +66,17 @@ const css = `
 const W = 1500, H = Math.round(1500 * 1.414), TOP = H * 0.265, RH = (H * 0.62) / PLAN_ROWS.length, M = W * 0.08;
 const rowY = (i) => TOP + i * RH + RH / 2;
 const sheet = (g, w, h, a = 0) => { g.clearRect(0, 0, w, h); g.fillStyle = `rgba(250,248,242,${a})`; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(29,30,33,.55)'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); };
-const L2 = (g, w, h) => { sheet(g, w, h, 0.18); g.textBaseline = 'middle';
-  const f = [['과목', '한국사'], ['학년', '1'], ['성취기준', '6개'], ['지필', '60'], ['수행', '40'], ['영역', '2개'], ['급간', '5'], ['합계', '95']]; const map = [0, 0, 1, 2, 2, 3, 4, 5];
+const L2f = (fixed) => (g, w, h) => { sheet(g, w, h, 0.18); g.textBaseline = 'middle';
+  const f = [['과목', '한국사'], ['학년', '1'], ['성취기준', '6개'], ['지필', '60'], ['수행', fixed ? '40' : '35'], ['영역', '2개'], ['급간', '5'], ['합계', fixed ? '100' : '95']]; const map = [0, 0, 1, 2, 2, 3, 4, 5];
   f.forEach(([k, v], i) => { const r = map[i]; const n = map.slice(0, i).filter(x => x === r).length; const x = M + n * w * 0.38, y = rowY(r);
-    g.fillStyle = r === 5 ? 'rgba(217,128,42,.9)' : 'rgba(31,124,117,.9)'; g.fillRect(x, y - RH * 0.3, w * 0.34, RH * 0.6);
+    g.fillStyle = r === 5 && !fixed ? 'rgba(217,128,42,.9)' : 'rgba(31,124,117,.9)'; g.fillRect(x, y - RH * 0.3, w * 0.34, RH * 0.6);
     g.fillStyle = '#f4efe5'; g.font = `500 ${w * 0.028}px ${F.sans}`; g.fillText(k, x + w * 0.025, y); g.font = `700 ${w * 0.036}px ${F.sans}`; g.fillText(v, x + w * 0.2, y); }); };
 const L3 = (g, w, h) => { sheet(g, w, h, 0.12); g.textBaseline = 'middle';
   ['과목·학년 기재', '성취기준 코드 형식', '평가 방법 비율 기재', '영역별 배점', '급간 수 · 점수 범위', '합계 = 100%'].forEach((s, i) => { const y = rowY(i), bad = i === 5;
     g.strokeStyle = 'rgba(29,30,33,.7)'; g.lineWidth = 3; g.strokeRect(M, y - RH * 0.36, w - 2 * M, RH * 0.72);
     g.fillStyle = COL.ink; g.font = `600 ${w * 0.034}px ${F.sans}`; g.fillText(s, M + w * 0.04, y);
     if (!bad) { g.lineWidth = w * 0.011; g.lineCap = 'round'; g.strokeStyle = COL.teal; g.beginPath(); const cx = w - M - w * 0.09; g.moveTo(cx - 24, y); g.lineTo(cx - 6, y + 18); g.lineTo(cx + 26, y - 20); g.stroke(); } }); };
+const L2 = L2f(false);
 const L4 = (g, w, h) => { sheet(g, w, h, 0.08); g.textBaseline = 'middle'; const y = rowY(3);
   g.strokeStyle = COL.teal; g.lineWidth = 5; g.setLineDash([18, 12]); g.strokeRect(M, y - RH * 0.4, w - 2 * M, RH * 0.8); g.setLineDash([]);
   g.fillStyle = 'rgba(31,124,117,.12)'; g.fillRect(M, rowY(1) - RH * 0.38, w * 0.5, RH * 0.76);
@@ -97,7 +101,11 @@ export default {
     const stack = new THREE.Group(); S.scene.add(stack);
     const LW = 3.0, GAP = 1.15;
     const mk = (draw, transparent) => { const d = docMesh(draw, { w: LW, px: 1500, transparent, unlit: transparent }); d.rotation.x = -Math.PI / 2; if (transparent) d.renderOrder = 2; stack.add(d); return d; };
-    const L = [mk((g, w, h) => planDoc(g, w, h, { hl: [0, 2] }), false), mk(L2, true), mk(L3, true), mk(L4, true)];
+    const L = [mk((g, w, h) => planDoc(g, w, h, { hl: [0], state: 'error' }), false), mk(L2, true), mk(L3, true), mk(L4, true)];
+    // 작성자가 고친 뒤의 같은 문서(수행 40% · 합계 100%)
+    const fixTex = [canvasTex(1500, Math.round(1500 * 1.414), (g, w, h) => planDoc(g, w, h, { hl: [0, 2] })).tex, canvasTex(1500, Math.round(1500 * 1.414), L2f(true)).tex];
+    const errTex = [L[0].material[4].map, L[1].material.map];
+    const swap = (fixed) => { const m0 = L[0].material[4], m1 = L[1].material, a = fixed ? fixTex : errTex; if (m0.map !== a[0]) { m0.map = a[0]; m0.needsUpdate = true; } if (m1.map !== a[1]) { m1.map = a[1]; m1.needsUpdate = true; } };
     const rowPlane = (bad) => { const { tex } = canvasTex(1300, 160, rowMark(bad)); const p = new THREE.Mesh(new THREE.PlaneGeometry(LW * (W - 2 * M) / W, LW * 1.414 * RH * 0.72 / H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
       p.position.set(0, (0.5 - rowY(5) / H) * LW * 1.414, 0.004); p.renderOrder = 3; L[2].add(p); return p; };
     const badRow = rowPlane(true), okRow = rowPlane(false);
@@ -109,7 +117,7 @@ export default {
     const guides = [0, 1, 2, 3].map(() => svgEl(ov, 'line', { stroke: '#1d1e21', 'stroke-width': 1, 'stroke-dasharray': '3 5' }));
     const errPath = svgEl(ov, 'path', { fill: 'none', stroke: '#d9802a', 'stroke-width': 2.2 }); const errDot = svgEl(ov, 'circle', { r: 6, fill: '#d9802a' });
     // 주인공: 오류 항목
-    const hero = el('div', 'hero', `<div class="k"><span class="bad">확인 필요 · 규칙 검사에서 발견</span><span class="ok">작성자가 고침 · 다시 점검 통과</span></div><div class="field">반영 비율 합계</div>
+    const hero = el('div', 'hero', `<div class="k"><span class="bad">확인 필요 · 규칙 검사에서 발견</span><span class="ok">작성자가 고침 · 수행 35% → 40% · 다시 점검 통과</span></div><div class="field">반영 비율 합계 <small class="calc">지필 60% + 수행 <b>35%</b></small></div>
       <div class="val"><span class="big bad">95%</span><span class="big good">100%</span><span class="rule">≠ <b>100%</b></span></div><div class="line"></div>
       <div class="who"><b>찾은 것</b><span>코드 — 합계 규칙은 명확하므로</span><b>도운 것</b><span>AI — 표현의 모호함은 제안만</span><b>판단</b><span>교사 — 최종 승인 권한</span></div>
       <div class="back">제출하기 전에,<br><span>작성자에게 먼저</span> 보입니다.</div>`, root);
@@ -134,7 +142,7 @@ export default {
       vbHead.setAttribute('d', `M 97 ${y2 - 5} L 104 ${y2} L 97 ${y2 + 5}`);
       draw(vbLoop, seg(t, 5.0, 5.7) * (out > 0.01 ? 1 : 0)); vbLoop.style.opacity = out; vbHead.style.opacity = seg(t, 5.6, 5.8) * out;
     }
-    const burst = el('div', 'burst', '<div class="in"><div class="k">확인 필요 · 규칙 검사가 찾음</div><div class="f">반영 비율 합계</div><div class="v"><span class="n">95%</span><span class="r">≠ <b>100%</b></span></div><div class="w">제출 버튼을 누르기 전, 작성자의 화면에 먼저 보입니다.</div></div>', root);
+    const burst = el('div', 'burst', '<div class="in"><div class="k">확인 필요 · 규칙 검사가 찾음</div><div class="f">반영 비율 합계 <small>= 지필 60% + 수행 35%</small></div><div class="v"><span class="n">95%</span><span class="r">≠ <b>100%</b></span></div><div class="w">제출 버튼을 누르기 전, 작성자의 화면에 먼저 보입니다.</div></div>', root);
     const head = el('div', 'head', '<div class="a">제출 후 검토에서,</div><div class="b">제출 <span>전</span> 자가 점검으로.</div>', root);
     // 업무 순서 비교
     const flows = el('div', 'flows', `<div class="flowhead">업무 순서의 변화</div>
@@ -163,7 +171,7 @@ export default {
       const la = [1, seg(lt, 8.8, 9.8), seg(lt, 11.0, 11.8), seg(lt, 13.8, 14.6)];
       L.forEach((d, i) => setOpacity(d, la[i] * (i === 2 ? 1 : dimOthers) * (i === 0 ? 1 : ex > 0.05 ? 1 : 0)));
       const sp = inv(11.4, 14.4, lt); scan.position.set(0, lerp(0.5 - rowY(0) / H, 0.5 - rowY(5) / H, sp) * LW * 1.414, 0.006); scan.material.opacity = (sp > 0 && sp < 1) ? 0.9 : 0;
-      const fix = seg(lt, 30.0, 30.6);
+      const fix = seg(lt, 30.0, 30.6); swap(fix > 0.5);
       badRow.material.opacity = seg(lt, 14.2, 14.6) * (1 - fix) * (0.75 + 0.25 * Math.sin(lt * 6) * (1 - seg(lt, 17, 18))); okRow.material.opacity = fix;
       S.plane.material.opacity = 0.12 * (0.4 + 0.6 * ex);
       // 안내선·라벨
@@ -187,6 +195,7 @@ export default {
       H$('.val .good').style.opacity = fix; H$('.val .good').style.transform = `translateY(${(1 - fix) * 30}px)`;
       H$('.val .rule').style.opacity = seg(lt, 17.4, 18.0) * (1 - fix);
       H$('.k .bad').style.opacity = 1 - fix; H$('.k .ok').style.opacity = fix;
+      const cb = H$('.calc b'); const want = fix > 0.5 ? '40%' : '35%'; if (cb.textContent !== want) cb.textContent = want; cb.style.color = fix > 0.5 ? 'var(--teal)' : '';
       show(H$('.field'), seg(lt, 16.6, 17.2), 8);
       H$('.line').style.transform = `scaleX(${seg(lt, 18.0, 18.8)})`;
       show(H$('.who'), seg(lt, 18.6, 19.6), 10); show(H$('.back'), seg(lt, 22.0, 23.0), 12);

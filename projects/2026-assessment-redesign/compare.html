@@ -1,4 +1,4 @@
-<title>본편 검토 3단계 보완</title>
+<title>본편 검토 4단계</title>
 <link rel="artifact-thumbnail" href="media/thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -57,8 +57,25 @@ code { font-size: 13px; background: rgba(239,232,218,.1); padding: 1px 5px; bord
 
 <div class="wrap">
   <header>
-    <div class="k">3단계 보완 · 최종 승인 전</div>
+    <div class="k">4단계 · 모바일 최적화 · 실제 휴대폰 확인 요청</div>
     <h1>교사가 학교의 일을 다시 설계하다</h1>
+    <p class="lead">휴대폰에서 아래 버튼으로 본편을 열어 가로·세로로 돌려 보며 확인해 주세요. 휴대폰에서는 화질 등급이 자동으로 낮아지고(텍스처 50%, 그림자 단순화, 현재와 이웃 장면만 메모리에 유지), 세로 화면에서는 위에 발표 화면, 아래에 큰 자막과 조작부가 놓입니다.</p>
+    <p style="margin-top:22px"><a class="open" href="app/index.html">본편 열기</a></p>
+    <p class="lead" style="font-size:14px">확인할 것: 처음 자동 재생 · 화면을 한 번 눌러 조작부 보이기 · 재생/일시정지 · 이전/다음 · 진행 막대 터치 · 장면 선택 · 자막(CC) · 가로↔세로 회전 · 끝까지 재생해도 멈추거나 튕기지 않는지 · 글자가 읽히는지.</p>
+  </header>
+  <section><h2>기기별 같은 시점 (1:58.5 · 에뮬레이션)</h2><figure style="margin:14px 0 0"><img src="media/v6/devices-t118.5.jpg" alt="데스크톱, Android 가로, iPhone 가로, Android 세로, iPhone 세로" style="width:100%"><figcaption>데스크톱 1920×1080 · Android 가로 · iPhone 가로 · Android 세로 · iPhone 세로 — Chromium 기기 에뮬레이션이며 실제 기기 검증이 아닙니다.</figcaption></figure></section>
+  <section><h2>터치 조작부</h2><figure style="margin:14px 0 0"><img src="media/v6/controls-touch.jpg" alt="" style="width:100%"><figcaption>가로: 한 줄 기호 버튼(4초 뒤 자동으로 숨음) · 세로: 아래 고정 · 버튼 최소 44px</figcaption></figure></section>
+  <section><h2>세로 화면</h2><figure style="margin:14px 0 0"><img src="media/v6/portrait.jpg" alt="" style="width:100%"><figcaption>16:9를 확대하거나 자르지 않고 폭에 맞춤 · 자막은 화면 아래에 18px · 가로 권장 안내</figcaption></figure></section>
+  <section><h2>대체 화면</h2><figure style="margin:14px 0 0"><img src="media/v6/fallback.jpg" alt="" style="width:100%"><figcaption>WebGL 미지원(2D 대체 화면) 두 장 · 그래픽 컨텍스트 손실 후 복구</figcaption></figure></section>
+  <section><h2>점검 요약</h2><ul class="log" style="margin-top:12px">
+    <li><b>휴대폰 GPU 예산 128MB</b>: 에뮬레이션 실측 텍스처 9.2MB(장면 2개 보유), 코드 기준 추정 합계 27–40MB, 최악의 경우 약 70MB 이하</li>
+    <li><b>반복 이동</b>: 6장면 × 4바퀴 동안 텍스처·기하 수 증가 없음 · <b>전체 재생</b>: 실제 222초 동안 0→220초 완주</li>
+    <li><b>터치·회전·자막·장면 선택·진행 막대</b>: 휴대폰 4개 화면 모두 통과 · 콘솔 오류 0건</li>
+    <li><b>가상 데이터 정정</b>: 원본 평가계획서 수행 35%·합계 95% → 작성자 수정 후 수행 40%·합계 100%</li>
+  </ul></section>
+  <header style="border-top:1px solid var(--rule);padding-top:40px">
+    <div class="k">3단계 보완 (참고)</div>
+    <h2>3단계 보완</h2>
     <p class="lead">바이브코딩 과정(02 앞 6초), 핵심 순간 다섯 곳의 전면 연출, 642 표현과 연결선 정정, 재생 기능 수정을 반영했습니다. 녹음용 대본: <a href="NARRATION.md" style="color:var(--teal)">NARRATION.md</a> (저장소에도 있음).</p>
     <p style="margin-top:22px"><a class="open" href="app/index.html">본편 열기</a> <a class="open" style="background:transparent;color:var(--ink);border:1px solid var(--rule);margin-left:8px" href="app/index.html?t=33">바이브코딩 장면부터</a></p>
   </header>

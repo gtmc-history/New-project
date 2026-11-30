@@ -14,10 +14,13 @@ const txt = (g, s, x, y, size, weight = 400, fam = F.sans, color = COL.ink) => {
 
 // 같은 정보(반복 입력의 대상)
 export const SAME = { subj: '한국사 · 1학년', ratio: '지필 60% · 수행 40%' };
-export const PLAN_ROWS = [
-  ['과목 · 학년', SAME.subj], ['성취기준', '[10한사01-02] 외 5개'], ['평가 방법', SAME.ratio],
-  ['수행평가 영역', '역사 탐구 보고서 · 토론'], ['채점 기준', '5개 급간 · 20/18/16/14/12'], ['반영 비율 합계', '95%'],
+// 가상 데이터의 두 상태: 제출 전 오류(수행 35% → 합계 95%) / 작성자 수정 후(수행 40% → 합계 100%)
+export const RATIO = { error: '지필 60% · 수행 35%', fixed: SAME.ratio };
+export const planRows = (state = 'fixed') => [
+  ['과목 · 학년', SAME.subj], ['성취기준', '[10한사01-02] 외 5개'], ['평가 방법', state === 'error' ? RATIO.error : RATIO.fixed],
+  ['수행평가 영역', '역사 탐구 보고서 · 토론'], ['채점 기준', '5개 급간 · 20/18/16/14/12'], ['반영 비율 합계', state === 'error' ? '95%' : '100%'],
 ];
+export const PLAN_ROWS = planRows('fixed');
 
 // 평가계획서(학교 공문 양식: 결재란 + 표)
 export function planDoc(g, w, h, o = {}) {
@@ -34,7 +37,7 @@ export function planDoc(g, w, h, o = {}) {
   g.fillStyle = COL.ink; g.fillRect(m, h * 0.2, w - 2 * m, 3);
   txt(g, '1. 평가 개요', m, h * 0.235, w * 0.02, 600, F.sans, COL.ink2);
   const top = h * 0.265, rh = (h * 0.62) / PLAN_ROWS.length;
-  PLAN_ROWS.forEach(([k, v], i) => {
+  planRows(o.state).forEach(([k, v], i) => {
     const y = top + i * rh, yc = y + rh / 2;
     g.strokeStyle = 'rgba(29,30,33,.32)'; g.lineWidth = 2; g.strokeRect(m, y, w - 2 * m, rh);
     g.fillStyle = 'rgba(29,30,33,.055)'; g.fillRect(m, y, w * 0.27, rh);

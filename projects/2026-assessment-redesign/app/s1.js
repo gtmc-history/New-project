@@ -39,13 +39,13 @@ export default {
     const loopH = svgEl(ov, 'path', { d: 'M 84 330 L 96 318 L 84 306', fill: 'none', stroke: '#1d1e21', 'stroke-width': 1.6 });
     const note = el('div', 'loopnote', '평가계획 대상 <b>57개</b> 학년·과목 조합마다,<br>제출과 수정이 오갈 때마다 다시.', root);
     const q = el('div', 'q', '이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?', root);
-    const cap = el('div', 'cap', '같은 정보,<br>여섯 번 입력<small>한국사 · 1학년<br>지필 60% · 수행 40%<br><b>설명을 위한 재현 사례</b></small>', root);
+    const cap = el('div', 'cap', '같은 정보,<br>여섯 번 입력<small>한국사 · 1학년 (과목·학년)<br>원본 → 수정 → 최종, 엑셀, 통신문, 메신저<br><b>설명을 위한 재현 사례</b></small>', root);
     const title = el('div', 'title', '<div class="y">2026,</div><div class="h">교사가 학교의 일을<br><span>다시 설계하다</span></div><div class="s">한 역사 교사의 바이브코딩과 학교 업무 혁신 기록</div><div class="line"></div>', root);
     const foot = mark(root);
 
     // 문서 콜라주(최종 자리) + 등장 순서
     const add = (m, x, y, z, rz, at) => { m.userData.home = { x, y, z, rz }; m.userData.at = at; S.scene.add(m); return m; };
-    const orig   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2] }), { w: 2.6 }), 0.4, -1.2, 2.05, 0.03, 1.6);
+    const orig   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], state: 'error' }), { w: 2.6 }), 0.4, -1.2, 2.05, 0.03, 1.6);
     const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '수정', seed: 5 }), { w: 2.6 }), 2.2, -0.88, 1.6, -0.045, 2.5);
     const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0, 2], version: '최종', seed: 7 }), { w: 2.6 }), 3.95, -0.5, 1.15, 0.07, 3.4);
     const sheet  = add(docMesh(sheetDoc, { w: 4.0, ratio: 0.64 }), 0.55, 2.05, 0.7, 0.025, 4.3);

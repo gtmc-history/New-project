@@ -93,7 +93,7 @@ const L4 = (g, w, h) => { sheet(g, w, h, 0.08); g.textBaseline = 'middle';
 const GAP = 1.15, LW = 3.0;
 const mk = (draw, i, transparent) => { const d = docMesh(draw, { w: LW, renderer: R, transparent, px: 1500, unlit: transparent }); d.rotation.x = -Math.PI / 2; d.position.set(0, i * GAP, 0);
   if (transparent) { d.material.side = THREE.DoubleSide; d.material.depthWrite = false; d.renderOrder = i; } S.scene.add(d); return d; };
-const L = [mk((g, w, h) => planDoc(g, w, h, { err: 5 }), 0, false), mk(L2, 1, true), mk(L3, 2, true), mk(L4, 3, true)];
+const L = [mk((g, w, h) => planDoc(g, w, h, { err: 5, state: 'error' }), 0, false), mk(L2, 1, true), mk(L3, 2, true), mk(L4, 3, true)];
 // 그림자 받는 바닥(보이지 않음)
 const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.12 })); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.02; fl.receiveShadow = true; S.scene.add(fl);
 S.render();
