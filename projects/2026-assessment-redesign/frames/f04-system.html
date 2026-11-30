@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프레임 04 · 도구가 시스템이 되다</title>
+<link rel="stylesheet" href="ed.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<style>
+  .box { position: absolute; border: 1.4px solid rgba(236,230,218,.75); }
+  .box.dash { border-style: dashed; border-color: rgba(236,230,218,.55); }
+  .box.portal { border-color: var(--tealL); }
+  .tag { position: absolute; font: 600 12px/1 var(--sans); letter-spacing: .14em; padding: 6px 8px 5px; background: var(--char); white-space: nowrap; }
+  .tag.portal { color: var(--tealL); } .tag.sep { color: rgba(236,230,218,.8); } .tag.dev { color: rgba(236,230,218,.8); }
+  .nlab { position: absolute; width: 190px; text-align: center; font: 600 15px/1.3 var(--sans); color: #ece6da; letter-spacing: -.01em; }
+  .nlab small { display: block; font: 400 12.5px/1.4 var(--sans); color: rgba(236,230,218,.55); margin-top: 3px; }
+  .band { position: absolute; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 14px/1 var(--sans); color: rgba(236,230,218,.72); }
+  .band b { font-weight: 600; color: #ece6da; }
+  .nums { position: absolute; left: 1188px; top: 236px; width: 620px; }
+  .nums .k { font: 600 13px/1 var(--sans); letter-spacing: .2em; color: var(--tealL); }
+  .num { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 26px; padding: 14px 0 16px; border-bottom: 1px solid rgba(236,230,218,.28); }
+  .num .v { font: 800 150px/0.84 var(--sans); letter-spacing: -.055em; color: #f1ebdf; font-variant-numeric: tabular-nums; }
+  .num .d { padding-bottom: 8px; font: 600 21px/1.3 var(--sans); letter-spacing: -.02em; color: #f1ebdf; }
+  .num .d small { display: block; font: 400 15px/1.45 var(--sans); color: rgba(236,230,218,.58); letter-spacing: 0; margin-top: 4px; }
+  .num .v .sl { color: rgba(236,230,218,.38); font-weight: 300; }
+  .num.big .v { font-size: 150px; }
+  .when { margin-top: 18px; font: 500 14px/1.5 var(--sans); color: rgba(236,230,218,.6); letter-spacing: .02em; }
+  .when b { color: #f1ebdf; font-weight: 600; }
+  .sub.k2 { font: 600 34px/1.35 var(--sans); letter-spacing: -.03em; }
+  .sub.k2 span { color: var(--tealL); }
+  .legend { position: absolute; right: var(--m); bottom: 74px; display: flex; gap: 26px; font: 500 13px/1 var(--sans); color: rgba(236,230,218,.7); }
+  .legend i { display: inline-block; width: 30px; vertical-align: middle; margin-right: 8px; border-top: 2px solid var(--tealL); }
+  .legend i.d { border-top: 2px dashed rgba(236,230,218,.75); }
+</style></head>
+<body>
+<div class="ab dark" id="ab">
+  <svg class="ov" id="ov0"></svg>
+  <div id="boxes"></div>
+  <div class="layer" id="gl"></div>
+  <svg class="ov" id="ov"></svg>
+  <div class="top"><span>2026, 교사가 학교의 일을 다시 설계하다</span><span class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><b>04 / 06</b></span></div>
+  <div class="hr"></div>
+  <div class="chap"><div class="n">SCENE 04</div><div class="t">도구가 시스템이 되다</div><div class="step">개별 프로그램의 연결</div></div>
+  <div class="nums">
+    <div class="k">운영 기록</div>
+    <div class="num"><span class="v">642</span><span class="d">제출 전 검사 이력<small>건 · 검사가 실행된 횟수<br>(고유 문서 수가 아님)</small></span></div>
+    <div class="num"><span class="v">515</span><span class="d">AI 검토 기록<small>행 · 기록표의 행 수</small></span></div>
+    <div class="num big"><span class="v">57<span class="sl">/</span>57</span><span class="d">최종승인 상태<small>평가계획 대상 57개<br>학년·과목 조합 중</small></span></div>
+    <div class="when"><b>2026. 11. 28.</b> 조회 기준 · 운영 MASTER 집계 · 조회 시점의 상태</div>
+  </div>
+  <div class="sub k2">도구를 만드는 것에서, <span>업무를 설계하는 것으로.</span></div>
+  <div class="legend"><span><i></i>실제 연결</span><span><i class="d"></i>구축 예정 연결</span></div>
+</div>
+<script type="module">
+import { THREE, fonts, fit, stage, docMesh, svg, ready } from './ed3d.js';
+import { planDoc, minutesDoc, examDoc, cutDoc, histDoc, gradeDoc, sumDoc, letterDoc, resultMinutesDoc } from './docs2d.js';
+await fonts(); fit();
+const S = stage({ fov: 18, pos: [0, 0, 30], shadowPlane: { opacity: 0.32 }, light: [-4, 6, 16], shadowSoft: 12, env: 0.4, exposure: 0.95 });
+document.getElementById('gl').appendChild(S.renderer.domElement);
+const R = S.renderer, U = 113.73; // px per unit at z=0
+const toU = (px, py) => [(px - 960) / U, (540 - py) / U];
+const ab = document.getElementById('ab'), ov = document.getElementById('ov'), ov0 = document.getElementById('ov0');
+const box = (x, y, w, h, cls) => { const d = document.createElement('div'); d.className = 'box ' + cls; Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); document.getElementById('boxes').appendChild(d); };
+const tag = (x, y, t, cls) => { const d = document.createElement('div'); d.className = 'tag ' + cls; d.textContent = t; d.style.left = x + 'px'; d.style.top = y + 'px'; ab.appendChild(d); };
+const label = (cx, y, t, s) => { const d = document.createElement('div'); d.className = 'nlab'; d.innerHTML = `${t}<small>${s}</small>`; d.style.left = (cx - 95) + 'px'; d.style.top = y + 'px'; ab.appendChild(d); };
+const node = (draw, cx, cy, wpx, { op = 1, transparent = false, rz = 0 } = {}) => { const [x, y] = toU(cx, cy); const m = docMesh(draw, { w: wpx / U, renderer: R, px: 900, opacity: op, transparent, unlit: transparent });
+  m.position.set(x, y, 0.35); m.rotation.z = rz; S.scene.add(m); return m; };
+
+// 포털(운영 중): 하나의 테두리 안에 네 업무 — 실선으로 이어짐
+const PY = 372, PX = [232, 470, 708, 946], W = 118;
+box(112, 252, 968, 268, 'portal'); tag(128, 240, '평가관리 포털 · 운영 중', 'portal');
+const portal = [
+  [(g, w, h) => planDoc(g, w, h, {}), '평가계획서 검사', '분할·취합 · 검사 · AI 검토 · 승인 현황'],
+  [(g, w, h) => minutesDoc(g, w, h, { checks: 5 }), '출제 협의', '협의 · 협의록 생성'],
+  [cutDoc, '정기시험 추정분할점수', '성취도 기준선'],
+  [histDoc, '정기시험 결과분석', '통계 · 분포'],
+];
+portal.forEach(([d, t, s], i) => { node(d, PX[i], PY, W, { rz: [0.02, -0.03, 0.025, -0.02][i] }); label(PX[i], PY + 92, t, s); });
+for (let i = 0; i < 3; i++) { const x1 = PX[i] + W / 2 + 14, x2 = PX[i + 1] - W / 2 - 14; svg(ov, 'line', { x1, y1: PY, x2, y2: PY, stroke: '#5cc0b5', 'stroke-width': 2.4 });
+  svg(ov, 'path', { d: `M ${x2 - 8} ${PY - 5} L ${x2} ${PY} L ${x2 - 8} ${PY + 5}`, fill: 'none', stroke: '#5cc0b5', 'stroke-width': 2.4 });
+  for (let k = 1; k <= 2; k++) svg(ov, 'rect', { x: x1 + (x2 - x1) * k / 3 - 7, y: PY - 5, width: 14, height: 10, fill: '#f1ebdf' }); }
+
+// 통합 예정: 공통 검사 엔진 띠(점선)
+box(112, 548, 968, 44, 'dash');
+const band = document.createElement('div'); band.className = 'band'; Object.assign(band.style, { left: '112px', top: '548px', width: '968px', height: '44px' });
+band.innerHTML = '<b>통합 예정</b><span>공통 검사 엔진 · 공통 데이터와 업무 규칙 표준화 · 인수인계 체계</span>'; ab.appendChild(band);
+svg(ov, 'line', { x1: 596, y1: 520, x2: 596, y2: 548, stroke: 'rgba(236,230,218,.6)', 'stroke-width': 1.6, 'stroke-dasharray': '6 6' });
+
+// 개별 업무: 별도 프로그램(운영) · 독립 도구(개선 중) · 관리자 배포(검증 중)
+const LY = 718, LX = [208, 398, 588, 778, 968], BW = 176;
+const lower = [
+  [examDoc, '시험 인쇄 · 교차 검토', '인쇄 일정 · 원안지', 'sep', '별도 프로그램 · 운영'],
+  [sumDoc, '학기말 분할점수 취합', '학년별 일괄 취합', 'sep', '별도 프로그램 · 운영'],
+  [letterDoc, '성취도 안내 가정통신문', '학년별 자동 생성', 'sep', '별도 프로그램 · 운영'],
+  [gradeDoc, '수행평가 급간 검사', '허용점수 × 입력 점수', 'sep', '독립 도구 · 개선 중'],
+  [resultMinutesDoc, '학기말 결과분석 협의록', '11.27. 관리자 배포', 'dev', '관리자 배포 · 검증 중'],
+];
+lower.forEach(([d, t, s, cls, st], i) => { const x = LX[i] - BW / 2;
+  box(x, 620, BW, 262, cls === 'dev' ? 'dash' : ''); tag(x + 8, 608, st, cls);
+  node(d, LX[i], LY, 104, cls === 'dev' ? { transparent: true } : { rz: [0.03, -0.02, 0.02, -0.03, 0][i] });
+  label(LX[i], LY + 84, t, s);
+  svg(ov, 'line', { x1: LX[i], y1: 592, x2: LX[i], y2: 620, stroke: 'rgba(236,230,218,.6)', 'stroke-width': 1.6, 'stroke-dasharray': '6 6' }); });
+S.render(); ready();
+</script>
+</body></html>
