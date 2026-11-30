@@ -3,7 +3,7 @@
 사용: python3 tools/audio/check_transcribe.py <wav> [<wav> ...]
 출력: 파일별 받아 적은 문장. 호출량은 같은 폴더의 transcribe_usage.jsonl에 기록."""
 import os, sys, json, base64, subprocess, urllib.request, time, urllib.error
-MODEL = os.environ.get('GEMINI_STT_MODEL', 'gemini-flash-latest')
+MODEL = os.environ.get('GEMINI_STT_MODEL', 'gemini-flash-lite-latest')
 key = os.environ['GEMINI_API_KEY']
 for p in sys.argv[1:]:
     mp3 = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', p, '-ac', '1', '-b:a', '48k', '-f', 'mp3', 'pipe:1'], capture_output=True, check=True).stdout
@@ -17,7 +17,7 @@ for p in sys.argv[1:]:
             r = json.load(urllib.request.urlopen(req, timeout=180)); break
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 503) or k == 4: raise
-            time.sleep(20 * (k + 1))
+            print(f'  HTTP {e.code} — 다시 시도', file=sys.stderr); time.sleep(20 * (k + 1))
     t = ''.join(x.get('text', '') for x in r['candidates'][0]['content']['parts']).strip()
     u = r.get('usageMetadata', {})
     with open(os.path.join(os.path.dirname(p), 'transcribe_usage.jsonl'), 'a') as f:
