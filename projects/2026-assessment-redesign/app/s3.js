@@ -28,6 +28,14 @@ const css = `
 .s3 .only span { color: var(--amber); }
 .s3 .note { position: absolute; left: 620px; top: 846px; width: 640px; padding: 14px 18px; border-left: 3px solid var(--teal); font: 500 17px/1.55 var(--sans); color: var(--ink2); background: rgba(31,124,117,.06); }
 .s3 .note b { color: var(--ink); font-weight: 700; }
+.s3 .burst { position: absolute; inset: 0; z-index: 12; background: #ece6da; }
+.s3 .burst .in { position: absolute; left: var(--m); top: 236px; }
+.s3 .burst .k { font: 600 15px/1 var(--sans); letter-spacing: .22em; color: var(--amber); }
+.s3 .burst .v { font: 800 600px/0.8 var(--sans); letter-spacing: -.07em; color: var(--amber); margin-top: 30px; font-variant-numeric: tabular-nums; transform-origin: 0 100%; }
+.s3 .burst .row { position: absolute; left: 930px; top: 500px; width: 880px; }
+.s3 .burst .row .a { font: 300 64px/1 var(--sans); letter-spacing: -.04em; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.s3 .burst .row .a s { text-decoration-thickness: 3px; }
+.s3 .burst .row .b { font: 600 30px/1.4 var(--sans); letter-spacing: -.02em; margin-top: 26px; }
 .s3 .foot2 { position: absolute; right: var(--m); top: 142px; font: 500 13px/1 var(--sans); letter-spacing: .12em; color: var(--ink3); }`;
 
 function rubricDoc(g, w, h) {
@@ -69,6 +77,7 @@ export default {
     const hero = el('div', 'hero', '<div class="k">확인 필요 · 허용점수에 없는 점수</div><div class="v">17</div><div class="d">허용점수 <b>20 · 18 · 16 · 14 · 12</b> 중 어디에도 없습니다.<br>입력 실수인지, 교사가 확인합니다.</div>', root);
     const only = el('div', 'only', '확인해야 할 것만<br><span>남기다.</span>', root);
     const note = el('div', 'note', '<b>AI가 학생을 다시 채점하지 않습니다.</b><br>교사가 정한 기준과 입력된 점수가 같은지 대조할 뿐입니다.', root);
+    const burst = el('div', 'burst', '<div class="in"><div class="k">확인 필요 · 허용점수에 없는 점수</div><div class="v">17</div></div><div class="row"><div class="a">20 · 18 · <s>17</s> · 16 · 14 · 12</div><div class="b">교사가 정한 기준에 없는 점수만<br>화면에 남깁니다.</div></div>', root);
     const AT = (i) => 8.0 + i * 0.62; // 입력 점수 i가 대조되는 시각
 
     function update(lt) {
@@ -101,6 +110,8 @@ export default {
         n.style.opacity = seg(lt, 3.6 + i * 0.18, 3.9 + i * 0.18) * (1 - 0.72 * seg(lt, 19.6, 20.6)); });
       links.forEach((l) => l.style.opacity = 0);
       // 3) 17만 남는다
+      const bu = pulse(lt, 16.0, 16.5, 18.5, 19.1); burst.style.opacity = bu; burst.style.visibility = bu < 0.01 ? 'hidden' : 'visible';
+      burst.querySelector('.v').style.transform = `scale(${lerp(0.7, 1, seg(lt, 16.0, 17.0, easeOut))})`;
       show(hero, seg(lt, 16.3, 17.1, easeOut), 0, 30);
       hero.querySelector('.v').style.transform = `scale(${lerp(0.7, 1, seg(lt, 16.3, 17.3, easeOut))})`; hero.querySelector('.v').style.transformOrigin = '0 100%';
       show(note, seg(lt, 14.6, 15.4), 10);

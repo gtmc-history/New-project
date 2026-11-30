@@ -37,7 +37,28 @@ const css = `
 .s2 .new { color: var(--ink); } .s2 .new .self { background: var(--teal); color: #f4efe5; border-color: var(--teal); }
 .s2 .new .on { background: var(--ink); color: #f4efe5; border-color: var(--ink); }
 .s2 .loopnote { font: 500 13px/1.3 var(--sans); margin-left: 18px; white-space: nowrap; }
-.s2 .foot2 { position: absolute; right: var(--m); top: 142px; font: 500 13px/1 var(--sans); letter-spacing: .12em; color: var(--ink3); }`;
+.s2 .foot2 { position: absolute; right: var(--m); top: 142px; font: 500 13px/1 var(--sans); letter-spacing: .12em; color: var(--ink3); }
+.s2 .vb { position: absolute; left: var(--m); top: 270px; width: 980px; }
+.s2 .vb .eb { font: 600 13px/1.5 var(--sans); letter-spacing: .16em; color: var(--teal); }
+.s2 .vb .eb small { display: block; letter-spacing: 0; font: 400 15px/1.5 var(--sans); color: var(--ink2); margin-top: 4px; }
+.s2 .vb ol { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 24px; }
+.s2 .vb li { display: grid; grid-template-columns: 46px 220px 1fr; align-items: baseline; }
+.s2 .vb li .i { font: 300 15px/1 var(--sans); letter-spacing: .1em; color: var(--ink3); }
+.s2 .vb li .h { font: 700 23px/1.3 var(--sans); letter-spacing: -.025em; }
+.s2 .vb li .d { font: 400 17px/1.5 var(--sans); color: var(--ink2); }
+.s2 .vb .prompt { font: 600 27px/1.4 var(--sans); letter-spacing: -.025em; color: var(--ink); background: #f7f3ea; border: 1.4px solid var(--ink); padding: 14px 18px; position: relative; }
+.s2 .vb .prompt::before { content: '교사 → AI'; position: absolute; left: -1px; top: -22px; font: 600 11px/1 var(--sans); letter-spacing: .16em; color: #f4efe5; background: var(--ink); padding: 5px 7px; }
+.s2 .vb .prompt em { position: absolute; right: 10px; top: -20px; font: 500 12px/1 var(--sans); font-style: normal; color: var(--ink3); }
+.s2 .vb .code { font: 500 15px/1.65 'Pretendard Variable', monospace; color: var(--ink); background: rgba(29,30,33,.06); padding: 8px 14px; font-variant-numeric: tabular-nums; }
+.s2 .vb .code b { color: var(--teal); font-weight: 600; } .s2 .vb .code i { font-style: normal; color: var(--amber); }
+.s2 .burst { position: absolute; inset: 0; z-index: 12; background: #ece6da; }
+.s2 .burst .in { position: absolute; left: var(--m); top: 250px; }
+.s2 .burst .k { font: 600 15px/1 var(--sans); letter-spacing: .22em; color: var(--amber); }
+.s2 .burst .f { font: 600 40px/1.2 var(--sans); letter-spacing: -.03em; margin-top: 26px; }
+.s2 .burst .v { display: flex; align-items: baseline; gap: 40px; margin-top: 10px; white-space: nowrap; }
+.s2 .burst .v .n { font: 800 430px/0.82 var(--sans); letter-spacing: -.07em; color: var(--amber); font-variant-numeric: tabular-nums; }
+.s2 .burst .v .r { font: 300 120px/1 var(--sans); letter-spacing: -.05em; color: var(--ink2); } .s2 .burst .v .r b { font-weight: 700; color: var(--ink); }
+.s2 .burst .w { font: 500 22px/1.5 var(--sans); color: var(--ink2); margin-top: 34px; }`;
 
 const W = 1500, H = Math.round(1500 * 1.414), TOP = H * 0.265, RH = (H * 0.62) / PLAN_ROWS.length, M = W * 0.08;
 const rowY = (i) => TOP + i * RH + RH / 2;
@@ -61,6 +82,8 @@ const L4 = (g, w, h) => { sheet(g, w, h, 0.08); g.textBaseline = 'middle'; const
 const rowMark = (bad) => (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = bad ? 'rgba(217,128,42,.32)' : 'rgba(31,124,117,.18)'; g.fillRect(0, 0, w, h);
   g.strokeStyle = bad ? COL.amber : COL.teal; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.lineCap = 'round'; g.lineWidth = 12; g.beginPath(); const cx = w * 0.9, cy = h / 2;
   if (bad) { g.moveTo(cx - 26, cy - 26); g.lineTo(cx + 26, cy + 26); g.moveTo(cx + 26, cy - 26); g.lineTo(cx - 26, cy + 26); } else { g.moveTo(cx - 28, cy); g.lineTo(cx - 8, cy + 20); g.lineTo(cx + 30, cy - 24); } g.stroke(); };
+
+const SHIFT = 3.0; // 앞 3초 + 전환 동안 바이브코딩 과정을 먼저 보여 준다
 
 export default {
   meta: { id: 's2', title: '검토에서 예방으로', start: T.s2[0], end: T.s2[1], bg: '#ece6da' },
@@ -91,6 +114,27 @@ export default {
       <div class="who"><b>찾은 것</b><span>코드 — 합계 규칙은 명확하므로</span><b>도운 것</b><span>AI — 표현의 모호함은 제안만</span><b>판단</b><span>교사 — 최종 승인 권한</span></div>
       <div class="back">제출하기 전에,<br><span>작성자에게 먼저</span> 보입니다.</div>`, root);
     const H$ = (s) => hero.querySelector(s);
+    // 바이브코딩: 문제 정의 → 자연어 요구 → 코드 생성 → 현장 적용 → 문제 발견·수정
+    const vb = el('div', 'vb', `<div class="eb">바이브코딩 · 교사가 만든 과정<small>문제는 교사가 정의하고, 구현은 AI와 함께, 검증은 실제 업무에서.</small></div><ol>
+      <li><span class="i">01</span><span class="h">문제 발견</span><span class="d">제출이 끝난 뒤에야 오류가 보인다.</span></li>
+      <li><span class="i">02</span><span class="h">자연어로 요구</span><span class="prompt">“평가계획서를 제출하기 전에<br>오류를 확인할 수 없을까?”<em>예시 재현 · 실제 대화 원문 아님</em></span></li>
+      <li><span class="i">03</span><span class="h">코드 · 프로그램</span><span class="code">합계 = 지필 + 수행<br><b>if</b> (합계 ≠ 100) → <i>"확인 필요"</i> 표시<br>→ 제출 전 검사 화면</span></li>
+      <li><span class="i">04</span><span class="h">실제 업무에 적용</span><span class="d">2학기 평가계획서 제출 전 검사</span></li>
+      <li><span class="i">05</span><span class="h">문제 발견 · 수정</span><span class="d">실제 문서의 예외 → 규칙 수정 → 다시 적용</span></li></ol>`, root);
+    const vbItems = [...vb.querySelectorAll('li')];
+    const vbLoop = svgEl(ov, 'path', { fill: 'none', stroke: '#1f7c75', 'stroke-width': 1.6 }), vbHead = svgEl(ov, 'path', { fill: 'none', stroke: '#1f7c75', 'stroke-width': 1.6 });
+    function vibe(t) {
+      const out = 1 - seg(t, 5.9, 6.5);
+      show(vb.children[0], seg(t, 0.4, 0.9) * out, 8);
+      vbItems.forEach((n, i) => show(n, seg(t, 0.8 + i * 0.95, 1.3 + i * 0.95, easeOut) * out, 12));
+      // ⑤에서 ②로 되돌아가는 고리(고치고 다시 묻는다)
+      const a = vbItems[4].getBoundingClientRect(), b = vbItems[1].getBoundingClientRect(), r = document.querySelector('.ab').getBoundingClientRect(), sc = r.width / 1920;
+      const y5 = (a.top - r.top) / sc + 14, y2 = (b.top - r.top) / sc + 14, x = 84;
+      vbLoop.setAttribute('d', `M 104 ${y5} L ${x + 8} ${y5} Q ${x} ${y5} ${x} ${y5 - 8} L ${x} ${y2 + 8} Q ${x} ${y2} ${x + 8} ${y2} L 104 ${y2}`);
+      vbHead.setAttribute('d', `M 97 ${y2 - 5} L 104 ${y2} L 97 ${y2 + 5}`);
+      draw(vbLoop, seg(t, 5.0, 5.7) * (out > 0.01 ? 1 : 0)); vbLoop.style.opacity = out; vbHead.style.opacity = seg(t, 5.6, 5.8) * out;
+    }
+    const burst = el('div', 'burst', '<div class="in"><div class="k">확인 필요 · 규칙 검사가 찾음</div><div class="f">반영 비율 합계</div><div class="v"><span class="n">95%</span><span class="r">≠ <b>100%</b></span></div><div class="w">제출 버튼을 누르기 전, 작성자의 화면에 먼저 보입니다.</div></div>', root);
     const head = el('div', 'head', '<div class="a">제출 후 검토에서,</div><div class="b">제출 <span>전</span> 자가 점검으로.</div>', root);
     // 업무 순서 비교
     const flows = el('div', 'flows', `<div class="flowhead">업무 순서의 변화</div>
@@ -102,8 +146,10 @@ export default {
     const front = { pos: new THREE.Vector3(0, 0, 30), look: new THREE.Vector3(0, 0, 0), fov: 18, ox: 0, oy: 0 };
     const cp = new THREE.Vector3(), cl = new THREE.Vector3();
 
-    function update(lt) {
-      C.update(lt);
+    function update(L0) {
+      C.update(L0);
+      vibe(L0);
+      const lt = L0 - SHIFT;
       // 1) S1의 마지막 자세(오른쪽 정면)에서 → 바닥에 눕히며 등각 시점으로
       const k = seg(lt, 3.0, 7.2, easeSine);
       stack.rotation.x = lerp(Math.PI / 2, 0, k); stack.position.set(lerp(4.75, 0, k), lerp(-0.15, 0, k), lerp(2.6, 0, k)); stack.scale.setScalar(lerp(1.22 * 2.6 / LW, 1, k));
@@ -133,6 +179,8 @@ export default {
       errPath.setAttribute('d', `M ${e[0] + 8} ${e[1]} C ${e[0] + 120} ${e[1]} 1200 430 1286 430`); draw(errPath, seg(lt, 15.6, 16.6, easeSine) * (1 - seg(lt, 32.6, 33.4)));
       errDot.setAttribute('cx', e[0] + 4); errDot.setAttribute('cy', e[1]); errDot.style.opacity = errOn * (1 - fix) * (1 - seg(lt, 32.6, 33.4));
       const hOut = 1 - seg(lt, 32.6, 33.4);
+      const bu = pulse(lt, 15.8, 16.3, 18.3, 18.9); burst.style.opacity = bu; burst.style.visibility = bu < 0.01 ? 'hidden' : 'visible';
+      burst.querySelector('.n').style.transform = `scale(${lerp(0.82, 1, seg(lt, 15.8, 16.8, easeOut))})`; burst.querySelector('.n').style.transformOrigin = '0 100%';
       show(hero, seg(lt, 16.2, 16.8) * hOut, 0);
       const pop = seg(lt, 16.4, 17.4, easeOut);
       H$('.val .bad').style.transform = `scale(${lerp(0.55, 1, pop)})`; H$('.val .bad').style.opacity = pop * (1 - fix);

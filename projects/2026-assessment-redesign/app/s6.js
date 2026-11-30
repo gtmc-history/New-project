@@ -28,6 +28,11 @@ const css = `
 .s6 .man .tg { display: inline-block; margin-top: 10px; font: 600 11px/1 var(--sans); letter-spacing: .14em; color: var(--teal); border: 1.2px dashed var(--teal); padding: 5px 7px; }
 .s6 .man ul { margin: 16px 0 0; padding: 0; list-style: none; font: 500 13.5px/1.9 var(--sans); color: var(--ink2); }
 .s6 .man li::before { content: '— '; color: var(--ink3); }
+.s6 .burst { position: absolute; inset: 0; z-index: 12; background: #efe9de; }
+.s6 .burst .in { position: absolute; left: var(--m); top: 330px; }
+.s6 .burst .a { font: 300 72px/1.2 var(--sans); letter-spacing: -.04em; color: var(--ink3); }
+.s6 .burst .b { font: 800 190px/1.04 var(--sans); letter-spacing: -.06em; margin-top: 18px; white-space: nowrap; }
+.s6 .burst .b span { color: var(--teal); }
 .s6 .goal { position: absolute; left: 760px; top: 860px; width: 760px; text-align: center; font: 500 16px/1.5 var(--sans); color: var(--ink2); }
 .s6 .goal b { color: var(--ink); }`;
 
@@ -50,6 +55,7 @@ export default {
     const man = el('div', 'man', '<div class="t">평가업무<br>인수인계 매뉴얼</div><span class="tg">작성 중</span><ul><li>프로그램 사용 방법</li><li>운영 계정과 접근 권한</li><li>API 키 관리</li><li>오류 시 수동 업무 전환</li><li>업무 절차 표준화</li></ul>', root);
     const goal = el('div', 'goal', '목표 — <b>특정 교사만 쓰는 프로그램이 아니라, 다른 교사도 이어받을 수 있는 업무 시스템</b> (진행 중)', root);
     const end = el('div', 'end', '<div class="a">반복은 시스템에게.</div><div class="b">판단은 <span>교사</span>에게.</div>', root);
+    const burst = el('div', 'burst', '<div class="in"><div class="a">반복은 시스템에게.</div><div class="b">판단은 <span>교사</span>에게.</div></div>', root);
     const sig = el('div', 'sig', '2026년 복정고등학교<small>역사 교사 이명철</small>', root);
 
     // 3D: 활동지 · 교과서 · 연필
@@ -104,7 +110,10 @@ export default {
       // 교과서와 학생의 질문만 남는다
       objs.forEach(([o, t0]) => { const p = seg(lt, t0, t0 + 1.2, easeOut); const h = o.userData.home; o.position.set(h[0], h[1] + (1 - p) * 3.0, h[2]); setOpacity(o, p); if (p < 0.95) o.traverse(x => x.castShadow = false); });
       S.plane.material.opacity = 0.2 * seg(lt, 14.0, 16.0);
-      show(end.children[0], seg(lt, 20.8, 21.8), 14); show(end.children[1], seg(lt, 23.2, 24.4, easeOut), 18);
+      // 핵심 순간: 화면 전체를 비우고 크게 → 다시 교과서와 함께 정돈된 결말로
+      const bu = pulse(lt, 20.6, 21.3, 25.0, 25.8); burst.style.opacity = bu; burst.style.visibility = bu < 0.01 ? 'hidden' : 'visible';
+      show(burst.querySelector('.a'), seg(lt, 20.8, 21.6), 16); show(burst.querySelector('.b'), seg(lt, 22.2, 23.2, easeOut), 26);
+      show(end.children[0], seg(lt, 25.0, 25.8), 0); show(end.children[1], seg(lt, 25.0, 25.8), 0);
       show(sig, seg(lt, 26.8, 27.8), 8);
     }
     return { scene: S.scene, camera: S.camera, update };

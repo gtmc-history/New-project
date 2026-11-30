@@ -28,9 +28,9 @@ const css = `
 .s5 .an .lines { position: absolute; left: 20px; right: 20px; top: 56px; height: 72px; background: repeating-linear-gradient(to bottom, transparent 0 23px, rgba(29,30,33,.13) 23px 24px); }
 .s5 .an .cur { position: absolute; left: 22px; top: 60px; width: 2px; height: 20px; background: var(--ink); }
 .s5 .an .who { position: absolute; right: 20px; top: 14px; font: 700 15px/1 var(--sans); color: var(--teal); letter-spacing: .02em; }
-.s5 .phr { position: absolute; left: var(--m); top: 560px; }
-.s5 .phr .a { font: 300 46px/1.2 var(--sans); letter-spacing: -.04em; color: var(--ink3); }
-.s5 .phr .b { font: 800 60px/1.15 var(--sans); letter-spacing: -.05em; margin-top: 6px; }
+.s5 .phr { position: absolute; left: var(--m); top: 300px; z-index: 6; }
+.s5 .phr .a { font: 300 64px/1.2 var(--sans); letter-spacing: -.04em; color: var(--ink3); }
+.s5 .phr .b { font: 800 112px/1.08 var(--sans); letter-spacing: -.055em; margin-top: 10px; white-space: nowrap; }
 .s5 .phr .b span { color: var(--teal); }
 .s5 .steps { position: absolute; left: 650px; top: 826px; display: flex; gap: 0; align-items: center; }
 .s5 .stp { font: 600 16px/1 var(--sans); padding: 12px 16px; border: 1.4px solid var(--ink3); color: var(--ink3); white-space: nowrap; display: flex; gap: 10px; align-items: center; }
@@ -119,7 +119,10 @@ export default {
         tds.forEach((td, j) => { if (!j) return; const f = seg(lt, t0 + 0.55 + j * 0.06, t0 + 0.75 + j * 0.06);
           const val = broken && i === 1 ? WRONG[j] : ROWDATA[i][j]; td.firstChild.textContent = f > 0.5 ? val : ''; td.firstChild.style.opacity = f;
           td.classList.toggle('fill', pulse(lt, t0 + 0.6, t0 + 0.8, t0 + 1.4, t0 + 2.0) > 0.3); td.classList.toggle('bad', broken && i === 1); }); });
-      show(stat, seg(lt, 11.0, 11.6) * (1 - seg(lt, 19.6, 20.2)), 0);
+      // 핵심 순간: 채워진 통계는 물러나고 빈 분석 칸과 문구만 남는다
+      const focus = seg(lt, 12.4, 13.2) * (1 - seg(lt, 19.4, 20.2));
+      mm.style.opacity = (1 - 0.9 * focus).toFixed(3);
+      show(stat, seg(lt, 11.0, 11.6) * (1 - seg(lt, 12.2, 12.8)), 0);
       show(an, seg(lt, 11.6, 12.4), 10); an.style.borderColor = lt > 12.6 && lt < 19.6 ? 'var(--teal)' : ''; an.style.borderStyle = lt > 12.6 && lt < 19.6 ? 'solid' : 'dashed'; an.style.borderWidth = lt > 12.6 && lt < 19.6 ? '2px' : '1.4px';
       cur.style.opacity = Math.floor(lt * 1.6) % 2 === 0 ? 1 : 0.05;
       show(phr.children[0], seg(lt, 12.6, 13.4) * (1 - seg(lt, 19.6, 20.2)), 14); show(phr.children[1], seg(lt, 13.6, 14.6, easeOut) * (1 - seg(lt, 19.6, 20.2)), 18);

@@ -14,6 +14,7 @@ const css = `
 .s1 .loopnote b { font-weight: 700; color: var(--ink); }
 .s1 .cap { position: absolute; left: 560px; font: 700 24px/1.3 var(--sans); color: var(--teal); letter-spacing: -.02em; }
 .s1 .cap small { display: block; color: var(--ink2); font: 400 14px/1.6 var(--sans); margin-top: 6px; }
+.s1 .cap small b { display: inline-block; margin-top: 6px; font: 600 12px/1 var(--sans); letter-spacing: .12em; color: var(--ink3); border: 1px solid var(--ink3); padding: 4px 6px; }
 .s1 .q { position: absolute; left: var(--m); bottom: 92px; font: 600 38px/1.4 var(--sans); letter-spacing: -.03em; }
 .s1 .q::before { content: ''; position: absolute; left: 0; top: -24px; width: 36px; height: 2px; background: var(--ink); opacity: .5; }
 .s1 .title { position: absolute; left: var(--m); top: 330px; }
@@ -38,7 +39,7 @@ export default {
     const loopH = svgEl(ov, 'path', { d: 'M 84 330 L 96 318 L 84 306', fill: 'none', stroke: '#1d1e21', 'stroke-width': 1.6 });
     const note = el('div', 'loopnote', '평가계획 대상 <b>57개</b> 학년·과목 조합마다,<br>제출과 수정이 오갈 때마다 다시.', root);
     const q = el('div', 'q', '이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?', root);
-    const cap = el('div', 'cap', '같은 정보,<br>여섯 번 입력<small>한국사 · 1학년<br>지필 60% · 수행 40%</small>', root);
+    const cap = el('div', 'cap', '같은 정보,<br>여섯 번 입력<small>한국사 · 1학년<br>지필 60% · 수행 40%<br><b>설명을 위한 재현 사례</b></small>', root);
     const title = el('div', 'title', '<div class="y">2026,</div><div class="h">교사가 학교의 일을<br><span>다시 설계하다</span></div><div class="s">한 역사 교사의 바이브코딩과 학교 업무 혁신 기록</div><div class="line"></div>', root);
     const foot = mark(root);
 

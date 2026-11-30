@@ -54,7 +54,7 @@ export function makeScene({ fov = 18, pos = [0, 0, 30], look = [0, 0, 0], light 
 }
 export const toU = (px, py) => [(px - 960) / PX, (540 - py) / PX];
 const _v = new THREE.Vector3();
-export function screenOf(mesh, uv, camera, dz = 0.01) { camera.updateMatrixWorld(); const { w, h } = mesh.userData; _v.set((uv[0] - 0.5) * w, (0.5 - uv[1]) * h, dz); mesh.updateMatrixWorld(); _v.applyMatrix4(mesh.matrixWorld); _v.project(camera); return [(_v.x + 1) / 2 * 1920, (1 - _v.y) / 2 * 1080]; }
+export function screenOf(mesh, uv, camera, dz = 0.01) { camera.updateMatrixWorld(); const { w, h } = mesh.userData; _v.set((uv[0] - 0.5) * w, (0.5 - uv[1]) * h, dz); mesh.updateWorldMatrix(true, false); _v.applyMatrix4(mesh.matrixWorld); _v.project(camera); return [(_v.x + 1) / 2 * 1920, (1 - _v.y) / 2 * 1080]; }
 // 메시와 그 자식의 투명도
 export function setOpacity(obj, a) { obj.traverse(o => { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
   if (m.userData.baseOpacity === undefined) m.userData.baseOpacity = m.opacity; m.transparent = true; m.opacity = m.userData.baseOpacity * a; m.depthWrite = a > 0.98 && m.userData.baseOpacity >= 1; });
@@ -79,7 +79,8 @@ export function docMesh(drawFn, { w = 2, ratio = 1.414, px = 1200, thick = 0.012
 }
 
 // ---------- 타임라인 ----------
-export function createPlayer({ scenes, subtitles, onScene, ab }) {
+export function createPlayer(opts) {
+  const { scenes, subtitles, onScene, ab } = opts;
   const TOTAL = scenes[scenes.length - 1].end;
   const qs = new URLSearchParams(location.search);
   const exportMode = qs.has('export');
@@ -102,16 +103,35 @@ export function createPlayer({ scenes, subtitles, onScene, ab }) {
     subtitles.update(t);
     window.dispatchEvent(new CustomEvent('timeupdate', { detail: { t, total: TOTAL, scene: i } }));
   }
-  function loop(now) { const dt = Math.min(0.25, (now - last) / 1000); last = now; if (playing) { const nt = t + dt; if (nt >= TOTAL) { playing = false; renderAt(TOTAL - 0.0001); } else renderAt(nt); } requestAnimationFrame(loop); }
-  window.__setTime = (x) => { playing = false; renderAt(x); return true; };
+  // 재생 시계: 벽시계 기준(프레임률이 낮아도 실제 재생 시간은 늘어나지 않고 프레임만 건너뜀).
+  // 내레이션 음성이 있으면 음성의 currentTime이 기준 시계가 된다.
+  let wall0 = 0, t0 = 0;
+  const A = () => (opts.audio && opts.audio.dataset.ok === '1' && !exportMode && fixed === null) ? opts.audio : null; // 녹음 파일이 실제로 있을 때만
+  const rebase = () => { wall0 = performance.now(); t0 = t; };
+  function loop(now) {
+    if (playing) {
+      const audio = A(); let nt = audio && !audio.paused && audio.readyState >= 2 ? audio.currentTime : t0 + (now - wall0) / 1000;
+      if (nt >= TOTAL) { playing = false; audio && audio.pause(); renderAt(TOTAL - 0.0001); } else renderAt(nt);
+    }
+    requestAnimationFrame(loop);
+  }
+  const syncAudio = () => { const audio = A(); if (!audio) return; if (Math.abs(audio.currentTime - t) > 0.05) audio.currentTime = t; if (playing) audio.play().catch(() => {}); else audio.pause(); };
+  // 탭이 가려지면 멈춘다(돌아왔을 때 장면을 건너뛰지 않도록)
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { playing = false; syncAudio(); window.dispatchEvent(new Event('playstate')); } });
+  window.__setTime = (x) => { playing = false; syncAudio(); renderAt(x); return true; };
+  // 일시정지 상태에서 장면으로 이동하면 빈 전환 프레임이 아니라 내용이 보이는 지점(시작 + 2초)에 선다
+  const landing = (i) => scenes[i].start + (playing ? 0.0001 : Math.min(2.0, (scenes[i].end - scenes[i].start) / 4));
   return {
-    TOTAL, exportMode, get t() { return t; }, get playing() { return playing; },
-    start() { renderAt(t); if (fixed === null) requestAnimationFrame((n) => { last = n; loop(n); }); window.__ready = true; },
-    play() { if (t >= TOTAL - 0.05) t = 0; playing = true; last = performance.now(); }, pause() { playing = false; },
-    toggle() { playing ? this.pause() : this.play(); }, seek(x) { renderAt(x); }, scenes,
+    TOTAL, exportMode, fixed, get t() { return t; }, get playing() { return playing; },
+    start() { renderAt(t); rebase(); if (playing) syncAudio(); requestAnimationFrame(loop); window.__ready = true; },
+    play() { if (t >= TOTAL - 0.05) renderAt(0); playing = true; rebase(); syncAudio(); },
+    pause() { playing = false; syncAudio(); },
+    toggle() { playing ? this.pause() : this.play(); },
+    seek(x) { renderAt(x); rebase(); syncAudio(); }, scenes,
     sceneIndex() { return cur; },
-    next() { const i = Math.min(scenes.length - 1, cur + 1); renderAt(scenes[i].start + 0.0001); },
-    prev() { const s = scenes[cur]; const i = t - s.start > 1.5 ? cur : Math.max(0, cur - 1); renderAt(scenes[i].start + 0.0001); },
+    goScene(i) { this.seek(landing(i)); },
+    next() { this.goScene(Math.min(scenes.length - 1, cur + 1)); },
+    prev() { const s = scenes[cur]; const i = t - s.start > 2.5 ? cur : Math.max(0, cur - 1); this.goScene(i); },
   };
 }
 
@@ -119,7 +139,7 @@ export function createPlayer({ scenes, subtitles, onScene, ab }) {
 export function createSubtitles(host, lines) { // lines: [start, end, text] (전역 초)
   const box = el('div', 'cc', '<span></span>', host); const span = box.firstChild; let on = true, lastTxt = null;
   return { set(v) { on = v; box.style.display = v ? '' : 'none'; }, get on() { return on; },
-    update(t) { const L = lines.find(([a, b]) => t >= a - 0.25 && t <= b + 0.25);
+    update(t) { const L = lines.find(([a, b, , o]) => !(o && o.onScreen) && t >= a - 0.25 && t <= b + 0.25);
       const txt = L ? L[2] : ''; if (txt !== lastTxt) { span.textContent = txt; lastTxt = txt; }
       const a = L ? pulse(t, L[0] - 0.25, L[0] + 0.05, L[1] - 0.05, L[1] + 0.25) : 0; box.style.opacity = a.toFixed(3); } };
 }

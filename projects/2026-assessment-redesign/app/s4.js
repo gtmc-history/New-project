@@ -32,7 +32,16 @@ const css = `
 .s4 .legend { position: absolute; right: var(--m); bottom: 134px; display: flex; gap: 26px; font: 500 13px/1 var(--sans); color: rgba(236,230,218,.7); }
 .s4 .legend i { display: inline-block; width: 30px; vertical-align: middle; margin-right: 8px; border-top: 2px solid var(--tealL); }
 .s4 .legend i.d { border-top: 2px dashed rgba(236,230,218,.75); }
+.s4 .legend i.o { border-top: 1.6px solid rgba(236,230,218,.55); }
+.s4 .legend .box { display: inline-block; width: 18px; height: 12px; border: 1.4px solid var(--tealL); vertical-align: middle; margin-right: 8px; }
 .s4 .focus { position: absolute; font: 600 13px/1 var(--sans); letter-spacing: .2em; color: var(--tealL); }
+.s4 .burst { position: absolute; inset: 0; z-index: 12; background: #1c1d20; }
+.s4 .burst .in { position: absolute; left: var(--m); top: 220px; }
+.s4 .burst .k { font: 600 15px/1 var(--sans); letter-spacing: .22em; color: var(--tealL); }
+.s4 .burst .v { font: 800 560px/0.8 var(--sans); letter-spacing: -.07em; color: #f1ebdf; margin-top: 34px; font-variant-numeric: tabular-nums; }
+.s4 .burst .d { position: absolute; left: 1290px; top: 560px; font: 700 44px/1.25 var(--sans); letter-spacing: -.035em; color: #f1ebdf; }
+.s4 .burst .d small { display: block; font: 400 22px/1.5 var(--sans); color: rgba(236,230,218,.62); letter-spacing: 0; margin-top: 14px; }
+.s4 .order { position: absolute; font: 500 12px/1 var(--sans); letter-spacing: .08em; color: rgba(236,230,218,.5); }
 .s4 .foot2 { position: absolute; right: var(--m); top: 142px; font: 500 13px/1 var(--sans); letter-spacing: .12em; color: rgba(236,230,218,.45); }`;
 
 export default {
@@ -56,9 +65,10 @@ export default {
      [cutDoc, '정기시험 추정분할점수', '성취도 기준선'], [histDoc, '정기시험 결과분석', '통계 · 분포']].forEach(([d, t, s], i) => {
       A.nodes.push(node(d, PXs[i], PY, W, { rz: [0.02, -0.03, 0.025, -0.02][i] })); A.labels.push(label(PXs[i], PY + 92, t, s)); });
     for (let i = 0; i < 3; i++) { const x1 = PXs[i] + W / 2 + 14, x2 = PXs[i + 1] - W / 2 - 14;
-      A.lines.push(svgEl(ov, 'line', { x1, y1: PY, x2, y2: PY, stroke: '#5cc0b5', 'stroke-width': 2.4 }));
-      A.heads.push(svgEl(ov, 'path', { d: `M ${x2 - 8} ${PY - 5} L ${x2} ${PY} L ${x2 - 8} ${PY + 5}`, fill: 'none', stroke: '#5cc0b5', 'stroke-width': 2.4 }));
-      for (let k = 0; k < 2; k++) A.chips.push({ r: svgEl(ov, 'rect', { width: 14, height: 10, fill: '#f1ebdf' }), x1, x2, k, i }); }
+      A.lines.push(svgEl(ov, 'line', { x1, y1: PY, x2, y2: PY, stroke: 'rgba(236,230,218,.55)', 'stroke-width': 1.6 }));
+      A.heads.push(svgEl(ov, 'path', { d: `M ${x2 - 8} ${PY - 5} L ${x2} ${PY} L ${x2 - 8} ${PY + 5}`, fill: 'none', stroke: 'rgba(236,230,218,.55)', 'stroke-width': 1.6 })); }
+    // 실제 데이터 연계가 확인된 연결만 청록 실선으로 그린다(현재 확인된 목록 없음 → 업무 순서만 표시)
+    const CONFIRMED_LINKS = [];
     // 영역 D: 통합 예정(점선 띠)
     const D = { box: box(112, 548, 968, 44, 'dash'), band: el('div', 'band', '<b>통합 예정</b><span>공통 검사 엔진 · 공통 데이터와 업무 규칙 표준화 · 인수인계 체계</span>', root),
       up: svgEl(ov, 'line', { x1: 596, y1: 520, x2: 596, y2: 548, stroke: 'rgba(236,230,218,.6)', 'stroke-width': 1.6, 'stroke-dasharray': '6 6' }), downs: [] };
@@ -72,14 +82,16 @@ export default {
       D.downs.push(svgEl(ov, 'line', { x1: LX[i], y1: 592, x2: LX[i], y2: 620, stroke: 'rgba(236,230,218,.6)', 'stroke-width': 1.6, 'stroke-dasharray': '6 6' })); return o; });
     // 영역 E: 운영 기록
     const nums = el('div', 'nums', `<div class="k">운영 기록</div>
-      <div class="num" id="n1"><span class="v">642</span><span class="d">제출 전 검사 이력<small>건 · 검사가 실행된 횟수<br>(고유 문서 수가 아님)</small></span></div>
+      <div class="num" id="n1"><span class="v">642</span><span class="d">제출 전 검사 이력<small>건 · 검사일시가 기록된 행 수<br>(고유 문서 수가 아님)</small></span></div>
       <div class="num" id="n2"><span class="v">515</span><span class="d">AI 검토 기록<small>행 · 기록표의 행 수</small></span></div>
       <div class="num" id="n3"><span class="v"><span class="p a1">57<i>최종승인</i></span><span class="sl">/</span><span class="p a2">57<i>평가계획 대상</i></span></span><span class="d">최종승인 상태<small>평가계획 대상 57개<br>학년·과목 조합 모두</small></span></div>
       <div class="when"><b>2026. 11. 28.</b> 조회 기준 · 운영 MASTER 집계 · 조회 시점의 상태</div>`, root);
     const nk = nums.querySelector('.k'), n1 = nums.querySelector('#n1'), n2 = nums.querySelector('#n2'), n3 = nums.querySelector('#n3'), when = nums.querySelector('.when');
     const v1 = n1.querySelector('.v'), v2 = n2.querySelector('.v'), a1 = n3.querySelector('.a1'), a2 = n3.querySelector('.a2'), sl = n3.querySelector('.sl'), d3 = n3.querySelector('.d');
+    const burst = el('div', 'burst', '<div class="in"><div class="k">운영 기록 · 2026. 11. 28. 조회 기준</div><div class="v">642</div></div><div class="d">제출 전 검사 이력<small>건 · 검사일시가 기록된 행 수<br>고유 문서 수가 아닙니다.</small></div>', root);
+    const bv = burst.querySelector('.v');
     const fin = el('div', 'fin', '도구를 만드는 것에서, <span>업무를 설계하는 것으로.</span>', root);
-    const legend = el('div', 'legend', '<span><i></i>실제 연결</span><span><i class="d"></i>구축 예정 연결</span>', root);
+    const legend = el('div', 'legend', '<span><i class="o"></i>업무 순서</span><span><i class="d"></i>구축 예정 연결</span><span><b class="box"></b>한 테두리 = 같은 포털 안의 기능</span>', root);
     // 영역별 강조 구간
     const Z = { A: [2.0, 9.6], B: [9.6, 12.6], C: [12.6, 15.0], D: [15.0, 17.0], E: [17.0, 30.0] };
     const nodeIn = (m, t0, lt, a) => { const p = seg(lt, t0, t0 + 0.8, easeOut); m.position.set(m.userData.home[0], m.userData.home[1] + (1 - p) * 0.35, 0.35 + (1 - p) * 4); setOpacity(m, p * a); if (p < 0.92) m.castShadow = false; return p; };
@@ -94,7 +106,6 @@ export default {
       A.box.style.opacity = seg(lt, 2.0, 2.8) * aA; show(A.tag, seg(lt, 2.4, 3.0) * aA, 6);
       A.nodes.forEach((m, i) => { nodeIn(m, 2.6 + i * 1.4, lt, aA); show(A.labels[i], seg(lt, 3.0 + i * 1.4, 3.6 + i * 1.4) * aA, 8); });
       A.lines.forEach((l, i) => { const p = seg(lt, 3.6 + i * 1.4, 4.2 + i * 1.4); draw(l, p); l.style.opacity = aA; A.heads[i].style.opacity = (p > 0.95 ? 1 : 0) * aA; });
-      A.chips.forEach((c) => { const on = lt > 4.4 + c.i * 1.4; const u = ((lt * 0.35 + c.k / 2 + c.i * 0.13) % 1); c.r.setAttribute('x', lerp(c.x1, c.x2, u) - 7); c.r.setAttribute('y', 372 - 5); c.r.style.opacity = on ? aA * Math.sin(u * Math.PI) : 0; });
       // B 별도 프로그램, C 독립 도구·관리자 배포
       const aB = focusA(lt, Z.B), aC = focusA(lt, Z.C);
       L.forEach((o, i) => { const z = i < 3 ? Z.B : Z.C, a = i < 3 ? aB : aC, t0 = z[0] + (i < 3 ? i : i - 3) * 0.7;
@@ -104,9 +115,11 @@ export default {
       D.box.style.opacity = seg(lt, 15.0, 15.6) * aD; show(D.band, seg(lt, 15.3, 15.9) * aD, 0);
       draw(D.up, seg(lt, 15.6, 16.2)); D.up.style.opacity = aD; D.downs.forEach((l, i) => { draw(l, seg(lt, 15.8 + i * 0.12, 16.3 + i * 0.12)); l.style.opacity = aD; });
       // E 운영 기록: 숫자가 차례로
-      show(nk, seg(lt, 17.0, 17.5), 6);
-      show(n1, seg(lt, 17.2, 17.9), 14); countUp(v1, 642, inv(17.3, 19.3, lt));
-      show(n2, seg(lt, 19.8, 20.5), 14); countUp(v2, 515, inv(19.9, 21.9, lt));
+      show(nk, seg(lt, 19.7, 20.2), 6);
+      const bu = pulse(lt, 16.9, 17.4, 19.6, 20.2); burst.style.opacity = bu; burst.style.visibility = bu < 0.01 ? 'hidden' : 'visible';
+      countUp(bv, 642, inv(17.3, 19.0, lt));
+      show(n1, seg(lt, 19.8, 20.4), 14); v1.textContent = '642';
+      show(n2, seg(lt, 20.4, 21.0), 14); countUp(v2, 515, inv(20.5, 22.3, lt));
       // 57/57: 먼저 대상 57 → 그다음 최종승인 57이 같은 수로 채워진다
       show(n3, seg(lt, 23.6, 24.3), 14);
       a2.style.opacity = seg(lt, 23.8, 24.4); sl.style.opacity = seg(lt, 25.2, 25.6); a1.style.opacity = seg(lt, 25.4, 26.0);

@@ -30,7 +30,7 @@
 </div>
 <script type="module">
 import { initRenderer, createPlayer, createSubtitles } from './core.js';
-import { SUBS } from './script.js';
+import { SUBS, NARRATION_FILE } from './script.js';
 import s1 from './s1.js'; import s2 from './s2.js'; import s3 from './s3.js'; import s4 from './s4.js'; import s5 from './s5.js'; import s6 from './s6.js';
 
 await Promise.all(['200', '300', '400', '500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, '가나다 0123')));
@@ -48,7 +48,11 @@ const defs = [s1, s2, s3, s4, s5, s6];
 const scenes = defs.map(d => { const root = document.createElement('div'); root.className = 'scene'; host.appendChild(root); const S = d.build(root); return { ...d.meta, ...S, root }; });
 const subs = createSubtitles(ab, SUBS);
 const prog = [...document.querySelectorAll('#prog i')];
-const player = createPlayer({ scenes, subtitles: subs, ab, onScene: (i) => {
+// 내레이션 녹음 파일(선택): script.js의 NARRATION_FILE을 지정하면 그 음성이 재생 시계가 된다
+const nar = new Audio(); nar.preload = 'auto';
+nar.addEventListener('canplay', () => { if (nar.dataset.ok === '1') return; nar.dataset.ok = '1'; if (window.__player?.playing) window.__player.seek(window.__player.t); });
+if (NARRATION_FILE) nar.src = NARRATION_FILE;
+const player = createPlayer({ scenes, subtitles: subs, ab, audio: nar, onScene: (i) => {
   prog.forEach((p, k) => p.classList.toggle('on', k <= i)); document.getElementById('progN').textContent = `0${i + 1} / 06`;
   ab.classList.toggle('dark', !!scenes[i].dark); sel.value = i; } });
 
@@ -59,7 +63,7 @@ const bar = $('bar'); scenes.forEach(s => { if (!s.start) return; const k = docu
 const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
 addEventListener('timeupdate', (e) => { const { t, total } = e.detail; $('fill').style.width = (t / total * 100) + '%'; $('time').textContent = `${fmt(t)} / ${fmt(total)}`; $('bPlay').textContent = player.playing ? '일시정지' : '재생'; });
 const syncPlay = () => { $('bPlay').textContent = player.playing ? '일시정지' : '재생'; }; $('bPlay').onclick = () => { player.toggle(); syncPlay(); }; $('bNext').onclick = () => player.next(); $('bPrev').onclick = () => player.prev();
-sel.onchange = () => player.seek(scenes[+sel.value].start + 0.0001);
+sel.onchange = () => player.goScene(+sel.value);
 bar.onclick = (e) => { const r = bar.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width * player.TOTAL); };
 const setCC = (v) => { subs.set(v); $('bCC').setAttribute('aria-pressed', v); };
 $('bCC').onclick = () => setCC(!subs.on);
@@ -75,6 +79,8 @@ let idle, manualHide = false; const wake = () => { if (exportMode || manualHide)
 ['mousemove', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 if (exportMode) hideUI(true);
 const qs = new URLSearchParams(location.search); if (qs.get('cc') === '0') setCC(false);
+window.__player = player;
 player.start();
+addEventListener('playstate', () => syncPlay());
 </script>
 </body></html>

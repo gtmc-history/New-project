@@ -1,4 +1,4 @@
-<title>본편 검토 3단계</title>
+<title>본편 검토 3단계 보완</title>
 <link rel="artifact-thumbnail" href="media/thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -57,8 +57,29 @@ code { font-size: 13px; background: rgba(239,232,218,.1); padding: 1px 5px; bord
 
 <div class="wrap">
   <header>
-    <div class="k">3단계 · 본편 1차 구현</div>
+    <div class="k">3단계 보완 · 최종 승인 전</div>
     <h1>교사가 학교의 일을 다시 설계하다</h1>
+    <p class="lead">바이브코딩 과정(02 앞 6초), 핵심 순간 다섯 곳의 전면 연출, 642 표현과 연결선 정정, 재생 기능 수정을 반영했습니다. 녹음용 대본: <a href="NARRATION.md" style="color:var(--teal)">NARRATION.md</a> (저장소에도 있음).</p>
+    <p style="margin-top:22px"><a class="open" href="app/index.html">본편 열기</a> <a class="open" style="background:transparent;color:var(--ink);border:1px solid var(--rule);margin-left:8px" href="app/index.html?t=33">바이브코딩 장면부터</a></p>
+  </header>
+  <section><h2>수정한 주요 시점</h2><div class="kgrid">
+    <figure><img src="media/v5/t035.6.jpg" alt="" loading="lazy"><figcaption>0:35.6 · 바이브코딩 다섯 단계</figcaption></figure>
+    <figure><img src="media/v5/t049.6.jpg" alt="" loading="lazy"><figcaption>0:49.6 · 95% 전면</figcaption></figure>
+    <figure><img src="media/v5/t087.5.jpg" alt="" loading="lazy"><figcaption>1:27.5 · 17점 전면</figcaption></figure>
+    <figure><img src="media/v5/t118.5.jpg" alt="" loading="lazy"><figcaption>1:58.5 · 642 전면(검사일시가 기록된 행 수)</figcaption></figure>
+    <figure><img src="media/v5/t121.5.jpg" alt="" loading="lazy"><figcaption>2:01.5 · 업무 순서 화살표 · 수치 열</figcaption></figure>
+    <figure><img src="media/v5/t160.0.jpg" alt="" loading="lazy"><figcaption>2:40 · 숫자의 의미는 교사가</figcaption></figure>
+    <figure><img src="media/v5/t209.5.jpg" alt="" loading="lazy"><figcaption>3:29.5 · 판단은 교사에게</figcaption></figure>
+  </div></section>
+  <section><h2>같은 시점 전후 비교</h2><div class="bagrid"><figure><img src="media/v5/ba-t034.0.jpg" alt="0:34 · 바이브코딩 과정(02 앞부분)" loading="lazy"><figcaption>0:34 · 바이브코딩 과정(02 앞부분) — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure>
+<figure><img src="media/v5/ba-t048.5.jpg" alt="0:48.5 · 02 시간 이동(+3초)" loading="lazy"><figcaption>0:48.5 · 02 시간 이동(+3초) — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure>
+<figure><img src="media/v5/ba-t087.5.jpg" alt="1:27.5 · 17점 전면" loading="lazy"><figcaption>1:27.5 · 17점 전면 — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure>
+<figure><img src="media/v5/ba-t118.5.jpg" alt="1:58.5 · 642건 전면" loading="lazy"><figcaption>1:58.5 · 642건 전면 — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure>
+<figure><img src="media/v5/ba-t160.0.jpg" alt="2:40 · 숫자의 의미는 교사가" loading="lazy"><figcaption>2:40 · 숫자의 의미는 교사가 — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure>
+<figure><img src="media/v5/ba-t209.5.jpg" alt="3:29.5 · 판단은 교사에게" loading="lazy"><figcaption>3:29.5 · 판단은 교사에게 — 왼쪽 수정 전 · 오른쪽 수정 후</figcaption></figure></div></section>
+  <header style="border-top:1px solid var(--rule);padding-top:40px">
+    <div class="k">3단계 · 본편 1차 구현 (참고)</div>
+    <h2>1차 구현</h2>
     <p class="lead">승인된 정지 프레임 체계로 여섯 장면(3분 40초)을 구현했습니다. 아래 버튼으로 본편을 열면 자동 재생됩니다. 마우스를 움직이면 조작부가 나타나고, 재생 중 2.5초가 지나면 숨습니다.</p>
     <p style="margin-top:22px"><a class="open" href="app/index.html">본편 열기</a></p>
     <p class="lead" style="font-size:14px">스페이스 재생·일시정지 · ← → 이전·다음 장면 · C 자막 · H 조작부 숨김 · F 전체화면 · 진행 막대를 누르면 그 시점으로 이동합니다.<br>주소 뒤에 <code>?t=95</code>를 붙이면 그 초에 멈춘 화면, <code>?export=1</code>을 붙이면 영상 추출용(조작부 없음) 화면이 됩니다.</p>
