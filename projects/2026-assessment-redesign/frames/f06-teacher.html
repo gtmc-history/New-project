@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프레임 06 · 다시, 교사의 일</title>
+<link rel="stylesheet" href="ed.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<style>
+  .ab { background: #efe9de; }
+  .end { position: absolute; left: var(--m); top: 430px; }
+  .end .a { font: 300 58px/1.2 var(--sans); letter-spacing: -.04em; color: var(--ink3); }
+  .end .b { font: 700 84px/1.12 var(--sans); letter-spacing: -.05em; color: var(--ink); margin-top: 6px; }
+  .end .b span { color: var(--teal); }
+  .from { position: absolute; left: var(--m); top: 300px; font: 500 17px/1.6 var(--sans); color: var(--ink2); }
+  .from b { color: var(--ink); font-weight: 600; }
+  .sig { position: absolute; left: var(--m); bottom: 96px; display: flex; gap: 22px; align-items: baseline; font: 500 18px/1 var(--sans); color: var(--ink); }
+  .sig small { font-weight: 400; color: var(--ink2); font-size: 16px; }
+  .sig::before { content: ''; position: absolute; left: 0; top: -30px; width: 36px; height: 2px; background: var(--ink); }
+  .ghost { position: absolute; right: var(--m); top: 128px; display: flex; gap: 12px; opacity: .5; }
+  .ghost div { width: 52px; height: 72px; border: 1px solid rgba(29,30,33,.28); position: relative; }
+  .ghost div::after { content: ''; position: absolute; left: 9px; right: 18px; top: 14px; height: 2px; background: rgba(29,30,33,.25); box-shadow: 0 10px 0 rgba(29,30,33,.14), 0 20px 0 rgba(29,30,33,.14), 0 30px 0 rgba(29,30,33,.14); }
+  .ghostcap { position: absolute; right: var(--m); top: 214px; font: 500 13px/1 var(--sans); letter-spacing: .06em; color: var(--ink3); }
+</style></head>
+<body>
+<div class="ab" id="ab">
+  <div class="layer" id="gl"></div>
+  <svg class="ov" id="ov"></svg>
+  <div class="top"><span>2026, 교사가 학교의 일을 다시 설계하다</span><span class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><b>06 / 06</b></span></div>
+  <div class="hr"></div>
+  <div class="chap"><div class="n">SCENE 06</div><div class="t">다시, 교사의 일</div><div class="step">지속가능한 업무 시스템</div></div>
+  <div class="ghost"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="ghostcap">평가업무 아홉 가지 · 정리되어 다음 담당자에게</div>
+  <div class="from">개인 업무 자동화에서<br><b>학교 업무의 지속가능성으로.</b></div>
+  <div class="end"><div class="a">반복은 시스템에게.</div><div class="b">판단은 <span>교사</span>에게.</div></div>
+  <div class="sig">2026년 복정고등학교<small>역사 교사 이명철</small></div>
+</div>
+<script type="module">
+import { THREE, fonts, fit, stage, docMesh, rbox, canvasTex, ready } from './ed3d.js';
+import { grain, F, COL } from './docs2d.js';
+await fonts(); fit();
+const S = stage({ fov: 22, pos: [3.0, 16.5, 9.2], look: [3.0, 0, 0.4], light: [-9, 11, -3], shadowSoft: 14, env: 0.45, exposure: 1.0,
+  shadowPlane: { opacity: 0.2, rot: [-Math.PI / 2, 0, 0] } });
+S.camera.setViewOffset(1920, 1080, -150, -85, 1920, 1080);
+document.getElementById('gl').appendChild(S.renderer.domElement);
+const R = S.renderer;
+// 활동지(학생의 질문)
+const sheet = docMesh((g, w, h) => { grain(g, w, h, '#f8f5ee', 31, .03); g.textBaseline = 'middle'; const m = w * 0.09;
+  g.fillStyle = COL.ink; g.font = `700 ${w * 0.05}px ${F.serif}`; g.fillText('역사 탐구 활동지', m, h * 0.07);
+  g.font = `500 ${w * 0.026}px ${F.sans}`; g.fillStyle = COL.ink2; g.fillText('1학년 ___반 ___번   이름 ________', m, h * 0.115);
+  g.fillStyle = COL.ink; g.fillRect(m, h * 0.145, w - 2 * m, 3);
+  g.font = `600 ${w * 0.03}px ${F.sans}`; g.fillText('1. 오늘 수업에서 생긴 질문을 적어 봅시다.', m, h * 0.2);
+  // 연필 글씨 느낌의 학생 질문
+  g.save(); g.translate(m + w * 0.02, h * 0.29); g.rotate(-0.025); g.fillStyle = 'rgba(48,50,56,.96)'; g.font = `600 ${w * 0.05}px ${F.serif}`;
+  g.fillText('그때 사람들은 왜 그런 선택을', 0, 0); g.fillText('했을까요? 다른 길은 없었나요?', 0, h * 0.055); g.restore();
+  g.strokeStyle = 'rgba(29,30,33,.14)'; g.lineWidth = 2; for (let y = h * 0.42; y < h * 0.62; y += h * 0.05) { g.beginPath(); g.moveTo(m, y); g.lineTo(w - m, y); g.stroke(); }
+  g.font = `600 ${w * 0.03}px ${F.sans}`; g.fillStyle = COL.ink; g.fillText('2. 당시 사람들의 입장에서 선택지를 비교해 봅시다.', m, h * 0.68);
+  g.strokeStyle = 'rgba(29,30,33,.3)'; g.strokeRect(m, h * 0.71, w - 2 * m, h * 0.2); g.beginPath(); g.moveTo(w / 2, h * 0.71); g.lineTo(w / 2, h * 0.91); g.stroke();
+}, { w: 2.5, renderer: R, px: 1600 });
+sheet.rotation.set(-Math.PI / 2, 0, 0.12); sheet.position.set(2.05, 0.01, 0.75); S.scene.add(sheet);
+// 역사 교과서(가상 표지, 출판사 없음)
+const coverT = canvasTex(1200, 1600, (g, w, h) => { g.fillStyle = '#2f4250'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(236,230,218,.14)'; g.lineWidth = 2; for (let i = 0; i < 26; i++) { g.beginPath(); for (let x = 0; x <= w; x += 20) g.lineTo(x, h * 0.45 + i * 18 + Math.sin(x * 0.01 + i * 0.6) * 22); g.stroke(); }
+  g.fillStyle = '#efe9de'; g.font = `700 ${w * 0.16}px ${F.serif}`; g.fillText('한국사', w * 0.1, h * 0.22); g.font = `500 ${w * 0.035}px ${F.sans}`; g.fillStyle = 'rgba(239,233,222,.7)'; g.fillText('고등학교', w * 0.1, h * 0.1); }, R);
+const edgeT = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#f1ece1'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(120,105,80,${0.06 + ((y * 13) % 7) / 60})`; g.fillRect(0, y, w, 1); } }, R);
+const coverM = new THREE.MeshStandardMaterial({ map: coverT.tex, roughness: 0.7 }), pageM = new THREE.MeshStandardMaterial({ map: edgeT.tex, roughness: 0.95 }), spineM = new THREE.MeshStandardMaterial({ color: '#2a3b48', roughness: 0.7 });
+const book = new THREE.Group();
+const pages = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.26, 3.3), pageM); pages.position.y = 0.15; pages.castShadow = pages.receiveShadow = true; book.add(pages);
+const top = rbox(2.55, 0.035, 3.45, 0.012, [spineM, spineM, coverM, spineM, spineM, spineM].length ? coverM : coverM); top.position.y = 0.3; book.add(top);
+top.material = [spineM, spineM, coverM, spineM, spineM, spineM];
+const bot = rbox(2.55, 0.035, 3.45, 0.012, spineM); bot.position.y = 0.017; book.add(bot);
+const spine = rbox(0.06, 0.32, 3.45, 0.025, spineM); spine.position.set(-1.27, 0.16, 0); book.add(spine);
+book.rotation.y = -0.28; book.position.set(4.45, 0, -0.35); S.scene.add(book);
+// 연필
+const pencil = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.1, 6), new THREE.MeshStandardMaterial({ color: '#2f6f69', roughness: 0.5 }));
+body.rotation.z = Math.PI / 2; body.castShadow = true; pencil.add(body);
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25, 6), new THREE.MeshStandardMaterial({ color: '#dcc29a', roughness: 0.8 })); tip.rotation.z = -Math.PI / 2; tip.position.x = 1.17; tip.castShadow = true; pencil.add(tip);
+const lead = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.07, 6), new THREE.MeshStandardMaterial({ color: '#2a2a2a' })); lead.rotation.z = -Math.PI / 2; lead.position.x = 1.31; pencil.add(lead);
+pencil.position.set(2.2, 0.06, 2.45); pencil.rotation.y = 0.32; S.scene.add(pencil);
+S.render(); ready();
+</script>
+</body></html>

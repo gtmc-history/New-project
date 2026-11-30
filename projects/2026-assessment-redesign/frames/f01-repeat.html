@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프레임 01 · 반복되는 일</title>
+<link rel="stylesheet" href="ed.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<style>
+  .verbs { position: absolute; left: var(--m); top: 300px; font: 700 58px/1.16 var(--sans); letter-spacing: -.035em; }
+  .verbs div { display: flex; align-items: baseline; gap: 22px; }
+  .verbs i { font: 300 15px/1 var(--sans); font-style: normal; letter-spacing: .1em; color: var(--ink3); width: 26px; font-variant-numeric: tabular-nums; }
+  .verbs .ghost { color: transparent; -webkit-text-stroke: 1.2px rgba(29,30,33,.28); }
+  .verbs .last { color: var(--teal); }
+  .loop { position: absolute; left: 60px; top: 300px; }
+  .loopnote { position: absolute; left: var(--m); top: 806px; font: 500 15px/1.5 var(--sans); color: var(--ink2); }
+  .loopnote b { font-weight: 700; color: var(--ink); }
+  .cap { position: absolute; font: 700 24px/1.3 var(--sans); color: var(--teal); letter-spacing: -.02em; }
+  .cap small { display: block; color: var(--ink2); font: 400 14px/1.6 var(--sans); margin-top: 6px; }
+  .q { font-size: 34px; font-weight: 600; }
+</style></head>
+<body>
+<div class="ab" id="ab">
+  <div class="layer" id="gl"></div>
+  <svg class="ov" id="ov"></svg>
+  <div class="top"><span>2026, 교사가 학교의 일을 다시 설계하다</span><span class="prog"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><b>01 / 06</b></span></div>
+  <div class="hr"></div>
+  <div class="chap"><div class="n">SCENE 01</div><div class="t">교무실의 반복되는 일</div><div class="step">문제 발견</div></div>
+  <div class="verbs">
+    <div><i>01</i>파일 저장.</div><div><i>02</i>이름 변경.</div><div><i>03</i>제출 확인.</div>
+    <div><i>04</i>검토.</div><div><i>05</i>수정.</div><div class="last"><i>06</i>다시 제출.</div>
+    <div class="ghost" style="margin-top:6px"><i></i>파일 저장.</div>
+  </div>
+  <div class="loopnote">평가계획 대상 <b>57개</b> 학년·과목 조합마다,<br>제출과 수정이 오갈 때마다 다시.</div>
+  <div class="sub q">이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?</div>
+  <div class="foot">재현 화면 · 가상 데이터</div>
+</div>
+<script type="module">
+import { THREE, fonts, fit, stage, docMesh, screenOf, svg, ready } from './ed3d.js';
+import { planDoc, sheetDoc, msgDoc, folderDoc, letterDoc, minutesDoc } from './docs2d.js';
+await fonts(); fit();
+const S = stage({ fov: 18, pos: [0, 0, 30], shadowPlane: { opacity: 0.13 }, light: [-7, 9, 16], shadowSoft: 10 });
+document.getElementById('gl').appendChild(S.renderer.domElement);
+const R = S.renderer;
+const add = (m, x, y, z, rz = 0, rx = 0, ry = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); S.scene.add(m); return m; };
+
+const folder = add(docMesh(folderDoc, { w: 3.7, ratio: 0.6, renderer: R }), 4.05, 2.35, 0.3, -0.035);
+const sheet  = add(docMesh(sheetDoc, { w: 4.0, ratio: 0.64, renderer: R }), 0.55, 2.05, 0.7, 0.025);
+const finalP = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '최종', seed: 7 }), { w: 2.6, renderer: R }), 3.95, -0.5, 1.15, 0.07);
+const edit   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], version: '수정', seed: 5 }), { w: 2.6, renderer: R }), 2.2, -0.88, 1.6, -0.045);
+const orig   = add(docMesh((g, w, h) => planDoc(g, w, h, { hl: [0], state: 'error' }), { w: 2.6, renderer: R }), 0.4, -1.2, 2.05, 0.03);
+const msg    = add(docMesh(msgDoc, { w: 2.6, ratio: 1.05, renderer: R }), 5.75, -1.45, 1.85, 0.045);
+const letter = add(docMesh(letterDoc, { w: 2.0, ratio: 1.414, renderer: R }), 6.55, 1.5, 1.0, -0.06);
+S.render();
+
+// 같은 정보(한국사 · 1학년 / 지필 60% · 수행 40%)가 반복 입력된 자리 — 번호와 연결선
+const ov = document.getElementById('ov');
+const off = (p, dx, dy = 0) => [p[0] + dx, p[1] + dy];
+const A = (m, k) => screenOf(m, m.userData.anchors[k], S.camera);
+const pts = [ off(A(orig, 'rowL0'), -22), off(A(edit, 'rowL0'), -22), off(A(finalP, 'rowL0'), -22), off(A(sheet, 'subj'), 0, -26), off(A(letter, 'subj'), 0, -24), off(A(msg, 'subj'), 0, -30) ];
+svg(ov, 'polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#1f7c75', 'stroke-width': 2.2, 'stroke-dasharray': '1 0' });
+pts.forEach(([x, y], i) => { svg(ov, 'circle', { cx: x, cy: y, r: 15, fill: '#1f7c75', stroke: '#ece6da', 'stroke-width': 3 });
+  const t = svg(ov, 'text', { x, y: y + 6, 'text-anchor': 'middle', fill: '#f4efe5', 'font-family': 'Pretendard Variable', 'font-weight': 700, 'font-size': 15 }); t.textContent = i + 1; });
+const cap = document.createElement('div'); cap.className = 'cap'; cap.innerHTML = '같은 정보,<br>여섯 번 입력<small>한국사 · 1학년<br>지필 60% · 수행 40%</small>';
+cap.style.left = '560px'; cap.style.top = (pts[0][1] - 34) + 'px'; document.getElementById('ab').appendChild(cap);
+svg(ov, 'line', { x1: 735, y1: pts[0][1], x2: pts[0][0] - 18, y2: pts[0][1], stroke: '#1f7c75', 'stroke-width': 1.4 });
+// 반복 고리(왼쪽 동사 목록을 감는 화살표)
+svg(ov, 'path', { d: 'M 96 1000 M 92 318 C 64 318 64 318 64 360 L 64 690 C 64 718 72 724 96 724', fill: 'none', stroke: '#1d1e21', 'stroke-width': 1.6 });
+svg(ov, 'path', { d: 'M 84 330 L 96 318 L 84 306', fill: 'none', stroke: '#1d1e21', 'stroke-width': 1.6 });
+ready();
+</script>
+</body></html>

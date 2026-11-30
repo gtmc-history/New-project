@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>견본 A · 시네마틱 교무실</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  body { background: #0d0b09; }
+  .bar { position: fixed; left: 0; right: 0; height: 11.5vh; background: #050403; z-index: 2; }
+  .bar.t { top: 0; } .bar.b { bottom: 0; }
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(5,3,2,.62) 100%); }
+  .sub { position: fixed; left: 0; right: 0; bottom: 14.5vh; text-align: center; z-index: 3;
+    font: 400 clamp(15px, 2.05vw, 30px)/1.5 'Noto Serif KR', serif; color: #f3e9d6;
+    text-shadow: 0 1px 12px rgba(0,0,0,.7); letter-spacing: -.01em; }
+  .slate { position: fixed; left: 6vw; top: 16vh; z-index: 3; color: #e9dcc3; }
+  .slate .n { font: 600 clamp(10px,.9vw,14px)/1 'Pretendard Variable', sans-serif; letter-spacing: .32em; opacity: .7; }
+  .slate .h { font: 600 clamp(20px,2.6vw,40px)/1.2 'Noto Serif KR', serif; margin-top: .55em; letter-spacing: -.02em; }
+  .big { position: fixed; left: 6vw; top: 17vh; text-align: left; z-index: 3; color: #f6eedd;
+    font: 700 clamp(26px,4.2vw,64px)/1.25 'Noto Serif KR', serif; letter-spacing: -.03em;
+    text-shadow: 0 2px 30px rgba(0,0,0,.55); }
+  .big small { display:block; font: 400 clamp(13px,1.35vw,20px)/1.6 'Pretendard Variable', sans-serif; letter-spacing: .02em; opacity: .75; margin-top: .9em; }
+  .tag { background: rgba(255,240,210,.12); color: #e9dcc3; z-index: 4; top: calc(11.5vh + 14px); }
+</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="grain"></div>
+<div class="bar t"></div><div class="bar b"></div>
+<div class="slate" id="slate"><div class="n">SCENE 02</div><div class="h">검토에서 예방으로</div></div>
+<div class="big" id="big">제출 전, 먼저 확인하다<small>제출 후 오류 발견 → 제출 전 자가 점검</small></div>
+<div class="sub" id="sub"></div>
+<div class="tag">견본 A · 시네마틱 교무실 · 재현 화면</div>
+<script type="module">
+import * as THREE from 'three';
+import * as C from './common.js';
+const { seg, pulse, inv, lerp, ease, smooth, clamp } = C;
+
+await C.fontsReady();
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.getElementById('stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#120e0a');
+scene.fog = new THREE.Fog('#120e0a', 1.6, 5.5);
+const cam = new THREE.PerspectiveCamera(32, W / H, 0.01, 30);
+
+// ---- 조명: 스탠드(따뜻) + 창문(차가운 보조) ----
+scene.add(new THREE.HemisphereLight('#6b5a48', '#1a130d', 0.55));
+const lamp = new THREE.SpotLight('#ffcf8a', 26, 3.2, 0.72, 0.55, 1.6);
+lamp.position.set(-0.55, 0.95, -0.05);
+lamp.target.position.set(0.05, 0.1, 0.12);
+lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -0.0004; lamp.shadow.radius = 4;
+scene.add(lamp, lamp.target);
+const win = new THREE.DirectionalLight('#9fb4d4', 0.55);
+win.position.set(2.5, 1.6, -1.8); scene.add(win);
+const rim = new THREE.PointLight('#ffb870', 0.6, 2.5); rim.position.set(0.6, 0.6, 0.6); scene.add(rim);
+
+// ---- 책상 ----
+const wood = C.canvasTex(1024, 512, (g, w, h) => {
+  const r = C.rng(3);
+  const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#5a3d27'); grd.addColorStop(1, '#4a311f');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 380; i++) {
+    const y = r() * h, a = 0.04 + r() * 0.1;
+    g.strokeStyle = r() > .5 ? `rgba(30,18,10,${a})` : `rgba(140,96,60,${a})`;
+    g.lineWidth = 0.5 + r() * 2.2; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * 0.006 + i) * 6 + (r() - .5) * 1.5);
+    g.stroke();
+  }
+}, renderer);
+wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(1.6, 1);
+const desk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 1.5),
+  new THREE.MeshStandardMaterial({ map: wood, roughness: 0.55, metalness: 0.0 }));
+desk.position.set(0, -0.025, -0.25); desk.receiveShadow = true; scene.add(desk);
+
+// 벽(뒤) — 게시판 느낌의 흐린 면
+const wallTex = C.canvasTex(1024, 512, (g, w, h) => {
+  g.fillStyle = '#2a221b'; g.fillRect(0, 0, w, h);
+  const r = C.rng(21);
+  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${200 + r() * 40},${180 + r() * 40},${140 + r() * 40},${0.05 + r() * 0.08})`;
+    g.fillRect(r() * w, r() * h * 0.7, 40 + r() * 90, 50 + r() * 110); }
+  const wg = g.createLinearGradient(w * 0.7, 0, w, 0); wg.addColorStop(0, 'rgba(150,175,210,0)'); wg.addColorStop(1, 'rgba(150,175,210,.22)');
+  g.fillStyle = wg; g.fillRect(0, 0, w, h);
+}, renderer);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.5), new THREE.MeshStandardMaterial({ map: wallTex, roughness: 1 }));
+wall.position.set(0, 0.9, -1.6); scene.add(wall);
+
+// ---- 소품 ----
+const paperMat = (tex) => new THREE.MeshStandardMaterial({ color: tex ? '#ffffff' : '#e9e2d3', map: tex || null, roughness: 0.92 });
+const r = C.rng(42);
+const pTex = C.canvasTex(256, 360, (g, w, h) => { C.paperGrain(g, w, h, '#efe8da', 5, .05);
+  g.fillStyle = 'rgba(40,40,50,.28)'; for (let y = 40; y < h - 20; y += 14) g.fillRect(24, y, (w - 48) * (0.5 + r() * 0.5), 3); }, renderer);
+function stack(x, z, n, rot) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.0016, 0.297), [paperMat(null), paperMat(null), paperMat(pTex), paperMat(null), paperMat(null), paperMat(null)]);
+    m.position.set(x + (r() - .5) * 0.018, 0.001 + i * 0.0022, z + (r() - .5) * 0.018);
+    m.rotation.y = rot + (r() - .5) * 0.12; m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+}
+stack(-0.62, 0.02, 22, 0.3); stack(-0.38, -0.12, 9, -0.2); stack(0.55, 0.1, 14, 0.15); stack(0.78, -0.05, 30, -0.05);
+// 서류철
+for (let i = 0; i < 4; i++) {
+  const f = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.31), new THREE.MeshStandardMaterial({ color: ['#2d4566', '#7a3b2e', '#3e5a4a', '#5c5040'][i], roughness: 0.7 }));
+  f.position.set(-1.0 + i * 0.015, 0.006 + i * 0.013, -0.1 + i * 0.01); f.rotation.y = 0.25 + i * 0.05; f.castShadow = f.receiveShadow = true; scene.add(f);
+}
+// 모니터
+const screenTex = C.canvasTex(800, 450, (g, w, h) => {
+  g.fillStyle = '#dfe6ee'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#3d5a80'; g.fillRect(0, 0, w, 28);
+  g.strokeStyle = 'rgba(30,50,80,.22)'; g.lineWidth = 1;
+  for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x, h); g.stroke(); }
+  for (let y = 40; y < h; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  const rr = C.rng(9); g.fillStyle = 'rgba(30,40,60,.5)';
+  for (let y = 46; y < h; y += 18) for (let x = 6; x < w; x += 64) if (rr() > .3) g.fillRect(x, y, 20 + rr() * 34, 5);
+  g.fillStyle = 'rgba(214,120,40,.45)'; g.fillRect(64 * 3, 46 + 18 * 7, 64, 14); g.fillRect(64 * 6, 46 + 18 * 12, 64, 14);
+}, renderer);
+const mon = new THREE.Group();
+const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.37, 0.025), new THREE.MeshStandardMaterial({ color: '#16161a', roughness: 0.4 }));
+const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.59, 0.335), new THREE.MeshStandardMaterial({ map: screenTex, emissive: '#ffffff', emissiveMap: screenTex, emissiveIntensity: 0.22, roughness: 0.3 }));
+scr.position.z = 0.0131;
+const neck = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.03), bezel.material);
+neck.position.set(0, -0.2, -0.02);
+const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.16), bezel.material); foot.position.set(0, -0.294, 0);
+mon.add(bezel, scr, neck, foot); mon.position.set(0.42, 0.3, -0.62); mon.rotation.y = -0.18;
+mon.traverse(o => { o.castShadow = true; o.receiveShadow = true; }); scene.add(mon);
+const screenGlow = new THREE.RectAreaLight ? null : null;
+const kb = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.018, 0.14), new THREE.MeshStandardMaterial({ color: '#2a2a2e', roughness: 0.6 }));
+kb.position.set(0.22, 0.009, -0.2); kb.rotation.y = -0.15; kb.castShadow = kb.receiveShadow = true; scene.add(kb);
+// 머그
+const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.1, 40), new THREE.MeshStandardMaterial({ color: '#e8e2d6', roughness: 0.35 }));
+mug.position.set(-0.78, 0.05, 0.12); mug.castShadow = mug.receiveShadow = true; scene.add(mug);
+const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.037, 32), new THREE.MeshStandardMaterial({ color: '#2b1a10', roughness: 0.2 }));
+coffee.rotation.x = -Math.PI / 2; coffee.position.set(-0.78, 0.093, 0.12); scene.add(coffee);
+// 스탠드
+const lampMat = new THREE.MeshStandardMaterial({ color: '#2b3a4c', roughness: 0.4, metalness: 0.6 });
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.02, 32), lampMat); base.position.set(-0.7, 0.01, -0.3);
+const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 12), lampMat); arm.position.set(-0.68, 0.48, -0.2); arm.rotation.x = 0.2; arm.rotation.z = -0.15;
+const shade = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.13, 32, 1, true), new THREE.MeshStandardMaterial({ color: '#2b3a4c', roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide }));
+shade.position.set(-0.57, 0.95, -0.06); shade.rotation.z = 0.9;
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 16), new THREE.MeshBasicMaterial({ color: '#fff1d0' })); bulb.position.set(-0.56, 0.93, -0.05);
+[base, arm, shade].forEach(m => { m.castShadow = true; scene.add(m); }); scene.add(bulb);
+// 메신저 메모(수정 요청) — 모니터 옆에 붙은 쪽지
+const memoTex = C.canvasTex(300, 300, (g, w, h) => {
+  g.fillStyle = '#f2d77e'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#4b3b14'; g.font = `600 30px 'Noto Serif KR'`; g.fillText('수정 요청', 26, 60);
+  g.font = `400 24px 'Noto Serif KR'`; g.fillText('3학년 ○○', 26, 110); g.fillText('재제출 확인', 26, 150);
+}, renderer);
+const memo = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.075), new THREE.MeshStandardMaterial({ map: memoTex, roughness: 0.9 }));
+memo.position.set(0.75, 0.38, -0.57); memo.rotation.y = -0.18; memo.rotation.z = 0.06; scene.add(memo);
+
+// ---- 평가계획서(주인공) ----
+const DW = 0.33, DH = 0.46;
+const docTex = C.canvasTex(1100, 1533, (g, w, h) => C.drawDocument(g, w, h), renderer);
+const { head, strips } = C.makeDocStrips(docTex, DW, DH, paperMat);
+const doc = new THREE.Group(); doc.add(head, ...strips); scene.add(doc);
+doc.rotation.order = 'YXZ';
+[head, ...strips].forEach(m => { m.receiveShadow = false; });
+// 검사 표시(도장 체크)와 확인 필요 쪽지
+const checkTex = C.canvasTex(128, 128, (g) => { g.strokeStyle = '#1f3a64'; g.lineWidth = 12; g.lineCap = 'round';
+  g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(38, 66); g.lineTo(58, 86); g.lineTo(92, 44); g.stroke(); }, renderer);
+const checks = strips.map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.034, 0.034), new THREE.MeshBasicMaterial({ map: checkTex, transparent: true, opacity: 0, depthWrite: false }));
+  m.position.set(DW / 2 - 0.03, 0, 0.004); s.add(m); return m; });
+const noteTex = C.canvasTex(420, 300, (g, w, h) => {
+  g.fillStyle = '#f4d35e'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 0, w, 34);
+  g.fillStyle = '#3a2c08'; g.font = `700 52px 'Noto Serif KR'`; g.fillText('확인 필요', 30, 120);
+  g.font = `400 36px 'Noto Serif KR'`; g.fillText('반영 비율 합계 95%', 30, 190); g.fillText('→ 100% 맞는지', 30, 240);
+}, renderer);
+const note = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.093), new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.85, transparent: true, opacity: 0 }));
+note.castShadow = true; strips[5].add(note);
+// 스캔 빛(자처럼 지나가는 따뜻한 선)
+const scan = new THREE.Mesh(new THREE.BoxGeometry(DW * 1.25, 0.004, 0.004), new THREE.MeshBasicMaterial({ color: '#ffd08a', transparent: true, opacity: 0 }));
+scene.add(scan);
+const scanLight = new THREE.PointLight('#ffc070', 0, 0.35); scene.add(scanLight);
+
+// ---- 카메라 키 ----
+const KEYS = [
+  { t: 0,    pos: [-0.85, 0.26, 0.78], look: [0.0, 0.0, 0.08], fov: 30 },
+  { t: 3.0,  pos: [-0.38, 0.34, 0.86], look: [0.02, 0.04, 0.1], fov: 30 },
+  { t: 5.8,  pos: [-0.14, 0.42, 1.85], look: [0.0, 0.4, 0.12], fov: 30 },
+  { t: 8.8,  pos: [0.06, 0.4, 1.75], look: [0.02, 0.38, 0.12], fov: 29 },
+  { t: 11,   pos: [0.27, 0.22, 0.66], look: [0.1, 0.17, 0.2], fov: 25 },
+  { t: 12,   pos: [0.28, 0.215, 0.63], look: [0.1, 0.17, 0.2], fov: 24.5 },
+];
+
+const $ = (id) => document.getElementById(id);
+const SUBS = [
+  [0.3, 3.4, '평가계획서를 받고, 제출 여부를 확인하고, 오류를 찾아 수정하고.'],
+  [3.6, 6.6, '명확한 규칙은 코드가 검사하고,'],
+  [6.8, 9.4, '해석이 필요한 부분은 AI의 도움을 받았습니다.'],
+];
+const tmp = new THREE.Vector3();
+
+function renderAt(t) {
+  // 문서: 책상 위 → 들어 올림 → 띠 분리
+  const lift = seg(t, 2.6, 5.2);
+  doc.position.set(lerp(0.02, 0, lift), lerp(0.0035, 0.42, lift), lerp(0.12, 0.14, lift));
+  doc.rotation.set(lerp(-Math.PI / 2, -0.1, lift), lerp(0.22, 0, lift), lerp(-0.04, 0, lift));
+  const sep = seg(t, 4.6, 6.6);
+  const rr = C.rng(5);
+  head.position.copy(head.userData.base).multiplyScalar(1 + sep * 0.24);
+  strips.forEach((s, i) => {
+    const b = s.userData.base;
+    const jx = (rr() - .5) * 0.03, jz = (rr() - .5) * 0.03, rz = (rr() - .5) * 0.07;
+    s.position.set(b.x + jx * sep, b.y * (1 + sep * 0.3), b.z + jz * sep);
+    s.rotation.set(0, 0, rz * sep);
+  });
+  // 스캔: 위에서 아래로
+  const sc = inv(6.6, 9.2, t);
+  const scanOn = pulse(t, 6.5, 6.8, 9.1, 9.5);
+  const top = 0.42 + DH * 0.5 * 1.24, bot = 0.42 - DH * 0.5 * 1.32;
+  const sy = lerp(top, bot, C.easeSine(sc));
+  scan.position.set(0, sy, 0.165); scan.material.opacity = scanOn * 0.95;
+  scanLight.position.set(0, sy, 0.24); scanLight.intensity = scanOn * 0.7;
+  strips.forEach((s, i) => {
+    s.getWorldPosition(tmp);
+    const passed = sc > 0 && sy < tmp.y ? smooth(clamp((tmp.y - sy) / 0.03)) : 0;
+    if (s.userData.row.ok) checks[i].material.opacity = passed * 0.9;
+    else {
+      note.material.opacity = passed;
+      note.position.set(DW / 2 - 0.02 + (1 - passed) * 0.03, -0.012, 0.012 + passed * 0.004);
+      note.rotation.z = lerp(0.25, -0.07, passed);
+      s.position.z += passed * 0.05; s.rotation.x = -passed * 0.12;
+    }
+  });
+  // 스탠드 미세 깜빡임 없음(다큐 톤 유지) — 노출만 천천히
+  renderer.toneMappingExposure = 1.0 + 0.08 * seg(t, 0, 4);
+
+  C.applyCamera(cam, C.cameraAt(KEYS, t));
+  renderer.render(scene, cam);
+
+  // 오버레이
+  C.fade($('slate'), pulse(t, 0.2, 1.2, 3.0, 3.8), 10);
+  const sub = SUBS.find(([a, b]) => t >= a - 0.4 && t <= b + 0.4);
+  $('sub').textContent = sub ? sub[2] : '';
+  C.fade($('sub'), sub ? pulse(t, sub[0] - 0.4, sub[0], sub[1], sub[1] + 0.4) : 0, 6);
+  C.fade($('big'), pulse(t, 10.2, 11.1, 13, 14), 14);
+}
+C.runLoop(renderAt);
+</script>
+</body>
+</html>

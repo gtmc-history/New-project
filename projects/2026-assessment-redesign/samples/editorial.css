@@ -1,0 +1,21 @@
+/* Cinematic Editorial — 오버레이 타이포 */
+:root { --ivory: #f1ebdf; --charcoal: #1f2023; --teal: #5cc6bc; --amber: #e08a2c; }
+body { background: var(--charcoal); }
+.chapter { position: fixed; left: 5.5vw; top: 7.5vh; z-index: 3; display: flex; align-items: baseline; gap: 1.1vw; color: var(--ivory);
+  text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+.chapter .n { font: 300 clamp(30px, 4.2vw, 68px)/1 'Pretendard Variable', sans-serif; letter-spacing: -.04em; }
+.chapter .t { font: 600 clamp(16px, 1.75vw, 28px)/1.2 'Noto Serif KR', serif; letter-spacing: -.02em; }
+.chapter .step { font: 600 clamp(9px, .72vw, 12px)/1 'Pretendard Variable', sans-serif; letter-spacing: .26em; color: var(--teal);
+  border: 1px solid currentColor; padding: .55em .8em .5em; border-radius: 2px; transform: translateY(-.35em); }
+.headline { position: fixed; left: 0; top: 0; bottom: 0; width: 58vw; z-index: 3; color: var(--ivory); display: flex; flex-direction: column; justify-content: center; padding-left: 5.5vw;
+  background: linear-gradient(90deg, rgba(18,18,20,.78) 0%, rgba(18,18,20,.55) 55%, rgba(18,18,20,0) 100%); opacity: var(--hl, 0); }
+.headline .l1 { font: 400 clamp(22px, 2.9vw, 46px)/1.25 'Noto Serif KR', serif; letter-spacing: -.03em; color: rgba(241,235,223,.62); }
+.headline .l2 { font: 700 clamp(34px, 5.1vw, 82px)/1.12 'Noto Serif KR', serif; letter-spacing: -.045em; margin-top: .12em; }
+.headline em { font-style: normal; color: var(--teal); }
+.sub { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; text-align: center; padding: 9vh 6vw 5.2vh;
+  background: linear-gradient(to top, rgba(10,10,12,.55), rgba(10,10,12,0)); }
+.sub span { font: 500 clamp(14px, 1.55vw, 25px)/1.5 'Pretendard Variable', sans-serif; color: #f6f1e7; letter-spacing: -.015em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.5), 0 0 18px rgba(0,0,0,.35); }
+.mark { position: fixed; right: 2.2vw; top: 3.2vh; z-index: 3; font: 500 clamp(9px,.7vw,11px)/1 'Pretendard Variable', sans-serif;
+  letter-spacing: .14em; color: rgba(241,235,223,.55); }
+.numcap { position: fixed; z-index: 3; color: var(--ivory); }

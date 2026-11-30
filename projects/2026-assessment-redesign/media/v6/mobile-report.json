@@ -1,0 +1,435 @@
+{
+ "devices": {
+  "desktop-1920x1080": {
+   "layout": {
+    "portrait": false,
+    "artboard": "1920×1080 @0,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 25,
+    "ccOutVisible": false,
+    "minTouchPx": 38,
+    "ctlOverlapsArtboard": true
+   },
+   "gpu": {
+    "quality": "high",
+    "pixelRatio": 1,
+    "drawBuffer": "1920×1080",
+    "builtScenes": [
+     4,
+     5,
+     6
+    ],
+    "perSceneTexMB": [
+     null,
+     null,
+     null,
+     52.4,
+     12.3,
+     24.7
+    ],
+    "totalTexMB": 89.4,
+    "shadowMB": 192,
+    "bufferMB": 23.7,
+    "estGpuMB": 307.2,
+    "three": {
+     "textures": 26,
+     "geometries": 36
+    },
+    "heapMB": 9.5
+   }
+  },
+  "android-portrait (Pixel 7)": {
+   "layout": {
+    "portrait": true,
+    "artboard": "412×232 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 9.9,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "gpu": {
+    "quality": "low",
+    "pixelRatio": 0.56,
+    "drawBuffer": "1082×608",
+    "builtScenes": [
+     5,
+     6
+    ],
+    "perSceneTexMB": [
+     null,
+     null,
+     null,
+     null,
+     3.1,
+     6.2
+    ],
+    "totalTexMB": 9.2,
+    "shadowMB": 8,
+    "bufferMB": 7.5,
+    "estGpuMB": 26.8,
+    "three": {
+     "textures": 10,
+     "geometries": 25
+    },
+    "heapMB": 9.5
+   },
+   "touch": {
+    "play": {
+     "t": 118.6,
+     "playing": true
+    },
+    "pause": {
+     "t": 119.7,
+     "playing": false
+    },
+    "next": {
+     "t": 147,
+     "playing": false
+    },
+    "prev": {
+     "t": 102,
+     "playing": false
+    },
+    "barMiddle": {
+     "t": 110,
+     "playing": false
+    },
+    "ccOff": "false",
+    "select4": {
+     "t": 102,
+     "playing": false
+    }
+   },
+   "rotated": {
+    "portrait": false,
+    "artboard": "732×412 @53,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 14.9,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": true
+   },
+   "rotatedBack": {
+    "portrait": true,
+    "artboard": "412×232 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 9.9,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   }
+  },
+  "android-landscape (Pixel 7)": {
+   "layout": {
+    "portrait": false,
+    "artboard": "640×360 @112,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 15,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "gpu": {
+    "quality": "low",
+    "pixelRatio": 0.88,
+    "drawBuffer": "1680×945",
+    "builtScenes": [
+     5,
+     6
+    ],
+    "perSceneTexMB": [
+     null,
+     null,
+     null,
+     null,
+     3.1,
+     6.2
+    ],
+    "totalTexMB": 9.2,
+    "shadowMB": 8,
+    "bufferMB": 18.2,
+    "estGpuMB": 37.4,
+    "three": {
+     "textures": 10,
+     "geometries": 25
+    },
+    "heapMB": 9.5
+   },
+   "touch": {
+    "play": {
+     "t": 118.6,
+     "playing": true
+    },
+    "pause": {
+     "t": 121,
+     "playing": false
+    },
+    "next": {
+     "t": 147,
+     "playing": false
+    },
+    "prev": {
+     "t": 102,
+     "playing": false
+    },
+    "barMiddle": {
+     "t": 110.1,
+     "playing": false
+    },
+    "ccOff": "false",
+    "select4": {
+     "t": 102,
+     "playing": false
+    }
+   },
+   "rotated": {
+    "portrait": true,
+    "artboard": "360×203 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 8.6,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "rotatedBack": {
+    "portrait": false,
+    "artboard": "640×360 @112,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 15,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": true
+   }
+  },
+  "iphone-portrait (iPhone 14)": {
+   "layout": {
+    "portrait": true,
+    "artboard": "390×219 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 9.3,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "gpu": {
+    "quality": "low",
+    "pixelRatio": 0.61,
+    "drawBuffer": "1170×658",
+    "builtScenes": [
+     5,
+     6
+    ],
+    "perSceneTexMB": [
+     null,
+     null,
+     null,
+     null,
+     3.1,
+     6.2
+    ],
+    "totalTexMB": 9.2,
+    "shadowMB": 8,
+    "bufferMB": 8.8,
+    "estGpuMB": 28.1,
+    "three": {
+     "textures": 10,
+     "geometries": 25
+    },
+    "heapMB": 10.7
+   },
+   "touch": {
+    "play": {
+     "t": 118.6,
+     "playing": true
+    },
+    "pause": {
+     "t": 120,
+     "playing": false
+    },
+    "next": {
+     "t": 147,
+     "playing": false
+    },
+    "prev": {
+     "t": 102,
+     "playing": false
+    },
+    "barMiddle": {
+     "t": 110,
+     "playing": false
+    },
+    "ccOff": "false",
+    "select4": {
+     "t": 102,
+     "playing": false
+    }
+   },
+   "rotated": {
+    "portrait": false,
+    "artboard": "664×374 @0,8",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 14.9,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": true
+   },
+   "rotatedBack": {
+    "portrait": true,
+    "artboard": "390×219 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 9.3,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   }
+  },
+  "iphone-landscape (iPhone 14)": {
+   "layout": {
+    "portrait": false,
+    "artboard": "604×340 @73,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 14.5,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "gpu": {
+    "quality": "low",
+    "pixelRatio": 0.94,
+    "drawBuffer": "1813×1020",
+    "builtScenes": [
+     5,
+     6
+    ],
+    "perSceneTexMB": [
+     null,
+     null,
+     null,
+     null,
+     3.1,
+     6.2
+    ],
+    "totalTexMB": 9.2,
+    "shadowMB": 8,
+    "bufferMB": 21.2,
+    "estGpuMB": 40.4,
+    "three": {
+     "textures": 10,
+     "geometries": 25
+    },
+    "heapMB": 9.5
+   },
+   "touch": {
+    "play": {
+     "t": 118.6,
+     "playing": true
+    },
+    "pause": {
+     "t": 121.7,
+     "playing": false
+    },
+    "next": {
+     "t": 147,
+     "playing": false
+    },
+    "prev": {
+     "t": 102,
+     "playing": false
+    },
+    "barMiddle": {
+     "t": 110,
+     "playing": false
+    },
+    "ccOff": "false",
+    "select4": {
+     "t": 102,
+     "playing": false
+    }
+   },
+   "rotated": {
+    "portrait": true,
+    "artboard": "340×191 @0,72",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 8.1,
+    "ccOutVisible": true,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": false
+   },
+   "rotatedBack": {
+    "portrait": false,
+    "artboard": "604×340 @73,0",
+    "noHScroll": true,
+    "artboardInView": true,
+    "ccFontPx": 14.5,
+    "ccOutVisible": false,
+    "minTouchPx": 44,
+    "ctlOverlapsArtboard": true
+   }
+  }
+ },
+ "errors": [],
+ "memoryLoops": [
+  {
+   "loop": 1,
+   "builtScenes": "5,6",
+   "totalTexMB": 9.2,
+   "three": {
+    "textures": 10,
+    "geometries": 25
+   },
+   "heapMB": 9.5
+  },
+  {
+   "loop": 2,
+   "builtScenes": "5,6",
+   "totalTexMB": 9.2,
+   "three": {
+    "textures": 10,
+    "geometries": 25
+   },
+   "heapMB": 9.5
+  },
+  {
+   "loop": 3,
+   "builtScenes": "5,6",
+   "totalTexMB": 9.2,
+   "three": {
+    "textures": 10,
+    "geometries": 25
+   },
+   "heapMB": 9.5
+  },
+  {
+   "loop": 4,
+   "builtScenes": "5,6",
+   "totalTexMB": 9.2,
+   "three": {
+    "textures": 10,
+    "geometries": 25
+   },
+   "heapMB": 9.5
+  }
+ ],
+ "contextLoss": {
+  "lostNoticeShown": true,
+  "noticeHiddenAfterRestore": true,
+  "contextLost": false
+ },
+ "noWebGL": {
+  "noticeShown": true,
+  "canvas": false
+ }
+}

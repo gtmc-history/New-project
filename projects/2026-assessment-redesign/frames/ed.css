@@ -1,0 +1,58 @@
+/* Editorial Motion Design × 3D Information Design — 정지 프레임 공용 체계
+   그리드: 1920×1080 아트보드, 바깥 여백 112px, 12단, 단 간격 24px (단 폭 ≈ 119.3px)
+   글꼴: Pretendard(본문·헤드라인·수치, 스위스 그로테스크 역할) / Noto Serif KR(내레이션·인용만) */
+@font-face { font-family: 'Pretendard Variable'; font-weight: 100 900; font-display: block; src: url(../vendor/fonts/PretendardVariable.woff2) format('woff2-variations'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 400; font-display: block; src: url(../vendor/fonts/noto-serif-kr-korean-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 600; font-display: block; src: url(../vendor/fonts/noto-serif-kr-korean-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 700; font-display: block; src: url(../vendor/fonts/noto-serif-kr-korean-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 400 700; font-display: block; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF;
+  src: url(../vendor/fonts/noto-serif-kr-latin-400-normal.woff2) format('woff2'); }
+
+:root {
+  --paper: #ece6da; --paper2: #e3dccd; --ink: #1d1e21; --ink2: #55524b; --ink3: #8d877c; --rule: #1d1e21;
+  --teal: #1f7c75; --tealL: #5cc0b5; --amber: #d9802a; --char: #1c1d20; --char2: #26272b;
+  --m: 112px; --col: 119.33px; --gut: 24px;
+  --sans: 'Pretendard Variable', Pretendard, sans-serif; --serif: 'Noto Serif KR', serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d0d0e; overflow: hidden; }
+.ab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); transform-origin: 0 0; -webkit-font-smoothing: antialiased; }
+.ab.dark { background: var(--char); color: #ece6da; --rule: #ece6da; }
+.layer { position: absolute; inset: 0; }
+canvas.gl { position: absolute; inset: 0; width: 1920px !important; height: 1080px !important; }
+svg.ov { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+/* 상단 띠: 작품 제목 · 장 진행 표시 */
+.top { position: absolute; left: var(--m); right: var(--m); top: 56px; display: flex; justify-content: space-between; align-items: center;
+  font: 500 15px/1 var(--sans); letter-spacing: .02em; color: var(--ink2); }
+.dark .top { color: rgba(236,230,218,.62); }
+.top .prog { display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.top .prog i { display: block; width: 28px; height: 3px; background: currentColor; opacity: .28; }
+.top .prog i.on { opacity: 1; background: var(--teal); }
+.dark .top .prog i.on { background: var(--tealL); }
+.top .prog b { font-weight: 600; margin-left: 10px; color: var(--ink); }
+.dark .top .prog b { color: #ece6da; }
+.hr { position: absolute; left: var(--m); right: var(--m); top: 88px; height: 1px; background: var(--rule); opacity: .9; }
+
+/* 장 표지 */
+.chap { position: absolute; left: var(--m); top: 120px; }
+.chap .n { font: 200 15px/1 var(--sans); letter-spacing: .24em; color: var(--ink2); }
+.dark .chap .n { color: rgba(236,230,218,.6); }
+.chap .t { font: 700 30px/1.25 var(--sans); letter-spacing: -.025em; margin-top: 12px; }
+.chap .step { display: inline-block; margin-top: 14px; font: 600 13px/1 var(--sans); letter-spacing: .16em; color: var(--teal); border-top: 2px solid currentColor; padding-top: 8px; }
+.dark .chap .step { color: var(--tealL); }
+
+/* 자막(내레이션) — 좌측 정렬, 하단 기준선 고정 */
+.sub { position: absolute; left: var(--m); bottom: 72px; max-width: 1100px; font: 400 27px/1.55 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.dark .sub { color: #ece6da; }
+.sub::before { content: ''; position: absolute; left: 0; top: -22px; width: 36px; height: 2px; background: currentColor; opacity: .5; }
+.foot { position: absolute; right: var(--m); bottom: 78px; font: 500 13px/1 var(--sans); letter-spacing: .12em; color: var(--ink3); }
+.dark .foot { color: rgba(236,230,218,.45); }
+
+/* 라벨(지시선 끝) */
+.lab { position: absolute; font: 600 14px/1.35 var(--sans); letter-spacing: .02em; color: var(--ink); white-space: nowrap; }
+.lab small { display: block; font-weight: 400; color: var(--ink2); letter-spacing: 0; font-size: 13px; }
+.dark .lab { color: #ece6da; } .dark .lab small { color: rgba(236,230,218,.6); }
+.lab .k { font: 300 12px/1 var(--sans); letter-spacing: .2em; color: var(--ink3); display: block; margin-bottom: 6px; }
+.tabnum { font-variant-numeric: tabular-nums; }

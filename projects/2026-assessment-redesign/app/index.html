@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026, 교사가 학교의 일을 다시 설계하다</title>
+<meta name="description" content="한 역사 교사가 바이브코딩으로 반복되는 학교 평가업무를 개선하고, 개별 도구를 지속가능한 업무 시스템으로 발전시켜 나간 기록.">
+<!-- 링크 미리보기(OG). 배포 주소가 정해지면 og:url과 og:image를 절대 주소로 바꾼다(PROJECT_LOG 14장). -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026, 교사가 학교의 일을 다시 설계하다">
+<meta property="og:description" content="한 역사 교사가 바이브코딩으로 반복되는 학교 평가업무를 개선하고, 개별 도구를 지속가능한 업무 시스템으로 발전시켜 나간 기록.">
+<meta property="og:image" content="og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../frames/ed.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<div class="abwrap">
+<div class="ab" id="ab">
+  <div class="layer" id="gl"></div>
+  <div class="layer" id="scenes"></div>
+  <div class="top" id="top"><span>2026, 교사가 학교의 일을 다시 설계하다</span><span class="prog" id="prog"><i></i><i></i><i></i><i></i><i></i><i></i><b id="progN">01 / 06</b></span></div>
+  <div class="hr"></div>
+</div>
+</div>
+<div class="ccOut" id="ccOut" aria-live="polite"></div>
+<div class="rot" id="rot">휴대폰을 가로로 돌리면 화면을 더 크게 볼 수 있습니다.</div>
+<div class="nogl" id="nogl" hidden>이 기기에서는 3D 그래픽을 표시할 수 없어 문서 그림 없이 간단한 화면으로 재생합니다.</div>
+<div class="ctl" id="ctl">
+  <div class="bar" id="bar"><div class="track"></div><div class="fill" id="fill"></div></div>
+  <div class="row">
+    <button id="bPrev" aria-label="이전 장면">◀ 이전</button>
+    <button id="bPlay" aria-label="재생 또는 일시정지">재생</button>
+    <button id="bNext" aria-label="다음 장면">다음 ▶</button>
+    <span class="time" id="time">0:00 / 3:40</span>
+    <select id="sel" aria-label="장면 선택"></select>
+    <span class="sp"></span>
+    <span class="hint">스페이스 재생 · ←→ 장면 · C 자막 · H 조작부 숨김 · F 전체화면</span>
+    <button id="bCC" aria-pressed="true">자막</button>
+    <button id="bHide">조작부 숨김</button>
+    <button id="bFull">전체화면</button>
+  </div>
+</div>
+<script type="module">
+import { initRenderer, createPlayer, createSubtitles, setRenderScale, disposeScene, Q, getRenderer } from './core.js';
+import { SUBS, NARRATION_FILE } from './script.js';
+import s1 from './s1.js'; import s2 from './s2.js'; import s3 from './s3.js'; import s4 from './s4.js'; import s5 from './s5.js'; import s6 from './s6.js';
+
+await Promise.all(['200', '300', '400', '500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, '가나다 0123')));
+await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, '가나다 0123')));
+await document.fonts.ready;
+
+const ab = document.getElementById('ab');
+const exportMode = new URLSearchParams(location.search).has('export');
+document.documentElement.classList.toggle('q-low', Q.name === 'low');
+// 화면 배치: 가로(또는 데스크톱)는 16:9 아트보드를 화면에 맞춤, 휴대폰 세로는 위에 아트보드·아래에 자막과 조작부(확대·잘라내기 없음)
+const fit = () => {
+  const portrait = !exportMode && innerHeight > innerWidth * 1.05;
+  document.documentElement.classList.toggle('portrait', portrait);
+  let s, x, y;
+  if (portrait) { s = innerWidth / 1920; x = 0; y = Math.max(12, Math.min(72, (innerHeight - 1080 * s) * 0.18)); }
+  else { s = Math.min(innerWidth / 1920, innerHeight / 1080); x = (innerWidth - 1920 * s) / 2; y = (innerHeight - 1080 * s) / 2; }
+  ab.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  document.documentElement.style.setProperty('--abBottom', (y + 1080 * s) + 'px');
+  // 작게 보일 때 자막 글자를 키워 실제 화면에서 14px 이상(데스크톱·영상 출력은 그대로 25px)
+  ab.style.setProperty('--cc', Math.round(Math.min(46, Math.max(25, 15 / s))) + 'px');
+  setRenderScale(s);
+};
+fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120));
+const R = initRenderer(document.getElementById('gl'));
+fit(); // 렌더러가 생긴 뒤 화면 배율에 맞춘 그리기 해상도 적용
+if (!R) document.getElementById('nogl').hidden = false; // WebGL을 쓸 수 없으면 3D 문서 없이 타이포·자막·도식만으로 재생
+const host = document.getElementById('scenes');
+const defs = [s1, s2, s3, s4, s5, s6];
+// 장면은 필요할 때 만든다. 휴대폰(low)은 현재 ±1 장면만 GPU에 두고 나머지는 해제한다.
+const scenes = defs.map(d => { const root = document.createElement('div'); root.className = 'scene'; host.appendChild(root); return { ...d.meta, def: d, root, update: null }; });
+const ensure = (i) => { const x = scenes[i]; if (!x || x.update) return; const S = x.def.build(x.root); Object.assign(x, S); };
+const release = (i) => { const x = scenes[i]; if (!x || !x.update) return; disposeScene(x.scene); x.root.innerHTML = ''; x.update = null; x.scene = null; x.camera = null; };
+const manage = (i) => { ensure(Math.min(scenes.length - 1, i + 1)); scenes.forEach((_, k) => { if (Math.abs(k - i) > Q.keep) release(k); }); };
+const subs = createSubtitles(ab, SUBS);
+const prog = [...document.querySelectorAll('#prog i')];
+// 내레이션 녹음 파일(선택): script.js의 NARRATION_FILE을 지정하면 그 음성이 재생 시계가 된다
+const nar = new Audio(); nar.preload = 'auto';
+nar.addEventListener('canplay', () => { if (nar.dataset.ok === '1') return; nar.dataset.ok = '1'; if (window.__player?.playing) window.__player.seek(window.__player.t); });
+if (NARRATION_FILE) nar.src = NARRATION_FILE;
+const player = createPlayer({ scenes, subtitles: subs, ab, audio: nar, ensure, manage, onScene: (i) => {
+  prog.forEach((p, k) => p.classList.toggle('on', k <= i)); document.getElementById('progN').textContent = `0${i + 1} / 06`;
+  ab.classList.toggle('dark', !!scenes[i].dark); sel.value = i; } });
+
+// 조작부
+const $ = (id) => document.getElementById(id), sel = $('sel');
+scenes.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `0${i + 1} ${s.title}`; sel.appendChild(o); });
+const bar = $('bar'); scenes.forEach(s => { if (!s.start) return; const k = document.createElement('div'); k.className = 'tick'; k.style.left = (s.start / player.TOTAL * 100) + '%'; bar.appendChild(k); });
+const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+addEventListener('timeupdate', (e) => { const { t, total } = e.detail; $('fill').style.width = (t / total * 100) + '%'; $('time').textContent = `${fmt(t)} / ${fmt(total)}`; syncPlay(); });
+const compact = () => matchMedia('(pointer: coarse)').matches && !document.documentElement.classList.contains('portrait');
+const label = (full, short) => compact() ? short : full;
+const syncPlay = () => { $('bPlay').textContent = player.playing ? label('일시정지', '❚❚') : label('재생', '▶'); };
+const syncLabels = () => { $('bPrev').textContent = label('◀ 이전', '◀◀'); $('bNext').textContent = label('다음 ▶', '▶▶'); $('bCC').textContent = label('자막', 'CC'); $('bFull').textContent = label('전체화면', '⛶'); syncPlay(); document.documentElement.classList.toggle('compact', compact()); };
+addEventListener('resize', syncLabels); $('bPlay').onclick = () => { player.toggle(); syncPlay(); }; $('bNext').onclick = () => player.next(); $('bPrev').onclick = () => player.prev();
+sel.onchange = () => player.goScene(+sel.value);
+bar.onclick = (e) => { const r = bar.getBoundingClientRect(); player.seek((e.clientX - r.left) / r.width * player.TOTAL); };
+const setCC = (v) => { subs.set(v); $('bCC').setAttribute('aria-pressed', v); };
+$('bCC').onclick = () => setCC(!subs.on);
+const hideUI = (v) => { $('ctl').classList.toggle('hide', v); };
+$('bHide').onclick = () => { manualHide = true; hideUI(true); };
+$('bFull').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); };
+addEventListener('keydown', (e) => { if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); player.toggle(); syncPlay(); } else if (e.key === 'ArrowRight') player.next(); else if (e.key === 'ArrowLeft') player.prev();
+  else if (e.key === 'c' || e.key === 'C') setCC(!subs.on); else if (e.key === 'h' || e.key === 'H') { manualHide = !$('ctl').classList.contains('hide'); hideUI(manualHide); }
+  else if (e.key === 'f' || e.key === 'F') $('bFull').onclick(); });
+// 조작부: 움직이면 나타나고, 재생 중 2.5초 동안 가만히 있으면 사라진다(자막이 가려지지 않도록)
+let idle, manualHide = false; const wake = () => { if (exportMode || manualHide) return; hideUI(false); clearTimeout(idle); idle = setTimeout(() => { if ((player.playing || compact()) && !document.documentElement.classList.contains('portrait')) hideUI(true); }, matchMedia('(pointer: coarse)').matches ? 4000 : 2500); };
+['mousemove', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+if (exportMode) hideUI(true);
+const qs = new URLSearchParams(location.search); if (qs.get('cc') === '0') setCC(false);
+window.__player = player; window.__gl = R;
+// 세로 화면에서는 자막을 아트보드 밖에 크게(같은 문장·같은 시점)
+const ccIn = ab.querySelector('.cc'), ccOut = $('ccOut');
+addEventListener('timeupdate', () => { const sp = ccIn.firstChild; if (ccOut.textContent !== sp.textContent) ccOut.textContent = sp.textContent; ccOut.style.opacity = subs.on ? ccIn.style.opacity : 0; });
+// 전체화면을 지원하지 않는 기기(iPhone Safari 등)에서는 버튼을 숨김
+if (!document.fullscreenEnabled) $('bFull').hidden = true;
+addEventListener('glstate', (e) => { $('nogl').hidden = e.detail !== 'lost'; $('nogl').textContent = e.detail === 'lost' ? '그래픽 자원을 다시 준비하는 중입니다. 잠시 후 재생을 눌러 주세요.' : $('nogl').textContent; });
+player.start(); syncLabels(); wake();
+addEventListener('playstate', () => syncPlay());
+</script>
+</body></html>
