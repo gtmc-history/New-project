@@ -1,32 +1,47 @@
 <title>남성 화자 비교</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root { --bg:#17181b; --panel:#1f2024; --ink:#efe8da; --muted:#a39d92; --rule:#34353a; --teal:#5cc6bc; color-scheme: dark; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f4efe6; --panel:#fffaf2; --ink:#1d1c1a; --muted:#6b655c; --rule:#ddd4c6; --teal:#1f7f77; color-scheme: light; } }
-:root[data-theme="light"] { --bg:#f4efe6; --panel:#fffaf2; --ink:#1d1c1a; --muted:#6b655c; --rule:#ddd4c6; --teal:#1f7f77; color-scheme: light; }
-body { background:var(--bg); color:var(--ink); font:400 16px/1.65 Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; margin:0; }
-.wrap { max-width:960px; margin:0 auto; padding:40px 16px 72px; display:grid; gap:28px; }
-h1 { font:700 clamp(26px,4vw,40px)/1.2 serif; margin:0; letter-spacing:-.02em; }
-h2 { font:700 20px/1.3 serif; margin:0; }
-.m { color:var(--muted); font-size:14px; margin:4px 0 0; } .m span { opacity:.8; }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
-.card { background:var(--panel); border:1px solid var(--rule); border-radius:4px; padding:18px; min-width:0; }
-.card audio { width:100%; height:48px; margin-top:12px; }
-ol { margin:8px 0 0; padding-left:1.2em; } li { margin:4px 0; } li b { color:var(--teal); font-size:13px; margin-right:6px; }
-table { border-collapse:collapse; width:100%; font-size:14px; } th,td { text-align:left; padding:8px; border-top:1px solid var(--rule); } th { color:var(--muted); }
-.tbl { overflow-x:auto; } .wait { opacity:.55; border-style:dashed; }
+/* 레이아웃: 한 줄 세로 카드(휴대폰) → 두 줄(태블릿·PC). 카드마다 플레이어와 문장 길이 */
+:root { --bg:#16181a; --panel:#1f2225; --ink:#ece6da; --muted:#a29c91; --rule:#34383c; --accent:#6cc2b8; --warn:#e0a458; --over:#e07a5f; color-scheme:dark;
+  --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; --serif:'Nanum Myeongjo','AppleMyungjo',serif; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f3efe7; --panel:#fffbf4; --ink:#1c1b19; --muted:#6a645b; --rule:#dcd3c5; --accent:#1d7a72; --warn:#9a5c12; --over:#b4452b; color-scheme:light; } }
+:root[data-theme="light"] { --bg:#f3efe7; --panel:#fffbf4; --ink:#1c1b19; --muted:#6a645b; --rule:#dcd3c5; --accent:#1d7a72; --warn:#9a5c12; --over:#b4452b; color-scheme:light; }
+body { background:var(--bg); color:var(--ink); font:400 16px/1.65 var(--sans); margin:0; }
+.wrap { max-width:980px; margin:0 auto; padding-block:36px 72px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:grid; gap:36px; }
+h1 { font:700 clamp(26px,5vw,40px)/1.2 var(--serif); margin:0; letter-spacing:-.02em; text-wrap:balance; }
+h2 { font:700 21px/1.3 var(--serif); margin:0; } h3 { font:700 18px/1.3 var(--sans); margin:0; }
+.m { color:var(--muted); font-size:14.5px; margin:6px 0 0; max-width:65ch; }
+.wrap > * { min-width:0; } .group { display:grid; gap:14px; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+.card { background:var(--panel); border:1px solid var(--rule); border-radius:6px; padding:16px; min-width:0; display:grid; gap:10px; }
+.card.st { border-left:3px solid var(--accent); }
+.top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+.tag { font-size:12.5px; color:var(--muted); }
+audio { width:100%; height:48px; }
+.lens { display:flex; flex-wrap:wrap; gap:6px; font-variant-numeric:tabular-nums; }
+.lens span { font-size:13px; padding:2px 8px; border:1px solid var(--rule); border-radius:999px; }
+.lens span.over { color:var(--over); border-color:var(--over); } .lens small { color:var(--muted); }
+.note { font-size:13.5px; color:var(--muted); margin:0; } .note.warn { color:var(--warn); }
+ol { margin:10px 0 0; padding-left:1.3em; display:grid; gap:6px; } li span { color:var(--accent); font-size:12.5px; margin-right:8px; letter-spacing:.02em; }
+.tbl { overflow-x:auto; margin-top:10px; } table { border-collapse:collapse; width:100%; font-size:14px; min-width:520px; }
+th,td { text-align:left; padding:9px 8px; border-top:1px solid var(--rule); vertical-align:top; } th { color:var(--muted); font-weight:500; }
+td:first-child { white-space:nowrap; font-weight:600; }
 </style>
 <div class="wrap">
-<header><p class="m">5단계 · 내레이션 화자 선택</p><h1>남성 화자 비교 샘플</h1>
-<p class="m">남성 5종 + 기존 여성 1종. 같은 대본 · 같은 낭독 지시 · 같은 음량(−18 LUFS). 하나를 재생하면 다른 음성은 자동으로 멈춥니다. 문장 사이 0.9초. 마지막 두 문장의 전달력을 중점적으로 들어 주세요.</p></header>
-<section><h2>대본</h2><ol><li><b>도입 질문</b> 이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?</li><li><b>숫자·용어</b> 11월 28일 기준, 제출 전 검사 이력 642건, AI 검토 기록 515행.</li><li><b>마지막 문장 1</b> 저는 개발자가 되기 위해 코딩을 시작한 것이 아닙니다.</li><li><b>마지막 문장 2</b> 교사이기 때문에 코딩을 시작했습니다.</li></ol>
-<p class="m">낭독 지시(다섯 화자 공통 · 모델에는 같은 내용을 영어 연출 노트로 전달): 30~40대 한국인 남성 현직 교사가 동료 교사들에게 경험을 차분하게 이야기하듯 · 신뢰감 있는 중저음 · 과장·딱딱함·과한 감성 없이 · 숫자와 용어는 또박또박</p></section>
-<div class="grid"><section class="card"><h2>MeloTTS 여성(기존 · 비교용)</h2><p class="m">오픈소스 MeloTTS-Korean 기본 화자 KR</p><audio src="media/voices/melotts_female.mp3" controls preload="metadata"></audio></section><section class="card"><h2>Charon</h2><p class="m">Gemini TTS · gemini-3.8-flash-tts</p><audio src="media/voices/gemini_Charon.mp3" controls preload="metadata"></audio><p class="m">문장 길이 4.4초 · 15.5초 · 3.8초 · 3.4초 <span>(배정 5.6 · 6.3 · 4.1 · 3.2초)</span></p></section><section class="card"><h2>Algieba</h2><p class="m">Gemini TTS · gemini-3.8-flash-tts</p><audio src="media/voices/gemini_Algieba.mp3" controls preload="metadata"></audio><p class="m">문장 길이 5.1초 · 18.5초 · 4.1초 · 3.2초 <span>(배정 5.6 · 6.3 · 4.1 · 3.2초)</span></p></section><section class="card wait"><h2>Sadaltager</h2><p class="m">Gemini TTS · gemini-3.8-flash-tts</p><p class="m">생성 대기 — 무료 등급 일일 한도(모델당 10회) 소진으로 다음 초기화 뒤 제작</p></section><section class="card wait"><h2>Schedar</h2><p class="m">Gemini TTS · gemini-3.8-flash-tts</p><p class="m">생성 대기 — 무료 등급 일일 한도(모델당 10회) 소진으로 다음 초기화 뒤 제작</p></section><section class="card wait"><h2>Orus</h2><p class="m">Gemini TTS · gemini-3.8-flash-tts</p><p class="m">생성 대기 — 무료 등급 일일 한도(모델당 10회) 소진으로 다음 초기화 뒤 제작</p></section></div>
-<section><h2>자동 점검 결과(사람 청취 전)</h2>
-<p class="m">음성을 받아 적어 원문과 비교했습니다. 낭독 지시문이 음성에 섞이지 않았고, 숫자(11월 28일·642건·515행)와 '코딩'·'기록'은 원문대로 들립니다.</p>
-<p class="m"><b>주의:</b> Charon·Algieba의 두 번째 문장(숫자 문장)은 모델이 문장을 두 번 읽었습니다(15.5초·18.5초). 목소리 비교에는 쓸 수 있지만 이 문장은 다시 만들 예정입니다. Charon 첫 문장의 '입력해야'는 받아 적기에서 '욕해야'로 인식되어 청취 확인이 필요합니다.</p></section>
-<section><h2>API 호출량과 비용</h2><div class="tbl"><table><tr><th>화자</th><th>호출</th><th>글자</th><th>입력 토큰</th><th>출력(음성) 토큰</th></tr><tr><td>Charon</td><td>4</td><td>131</td><td>475</td><td>659</td></tr><tr><td>Algieba</td><td>4</td><td>131</td><td>475</td><td>757</td></tr><tr><td>Sadaltager</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Schedar</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Orus</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td><b>합계</b></td><td>8</td><td>262</td><td>950</td><td>1,416</td></tr></table></div>
-<p class="m">비교 샘플 8회: 약 $0.0132. 그 밖에 실패한 lite 모델 시도 6회 · 프롬프트 시험 4회 · 받아 적기 점검 9회를 더한 이번 작업 전체 예상 비용은 <b>약 $0.0496(약 69원)</b>입니다.</p>
-<p class="m">모델 gemini-3.8-flash-tts · 단가 입력 $0.50 · 음성 출력 $9.00 / 100만 토큰(2026년 말까지, 2027년부터 두 배) · 음성 1초 ≈ 25토큰. 무료 등급 안에서 호출했다면 실제 청구는 0원이며, 실제 청구액은 Google AI Studio 사용량 화면에서 확인해 주세요.</p></section>
+<header><p class="m">5단계 · 내레이션 화자 선택</p><h1>내레이션 남성 화자 비교</h1>
+<p class="m">남성 7종과 기존 여성 1종을 같은 대본으로 들어 봅니다. 모든 음성은 같은 음량(−18 LUFS)으로 맞췄고 문장 사이는 0.9초입니다. 하나를 재생하면 다른 음성은 자동으로 멈춥니다. 마지막 두 문장의 전달력을 중점적으로 들어 주세요.</p></header>
+<section><h2>대본</h2><ol><li><span>도입 질문</span>이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?</li><li><span>숫자·용어</span>11월 28일 기준, 제출 전 검사 이력 642건, AI 검토 기록 515행.</li><li><span>마지막 문장 1</span>저는 개발자가 되기 위해 코딩을 시작한 것이 아닙니다.</li><li><span>마지막 문장 2</span>교사이기 때문에 코딩을 시작했습니다.</li></ol>
+<p class="m">카드 아래 숫자는 문장별 길이 / 영상 자막에 배정된 시간입니다. 배정보다 길면 붉게 표시합니다.</p></section>
+<section class="group"><header><h2>무료 · 로컬 합성</h2><p class="m">Supertonic 3 남성 프리셋 5종. API 키와 결제 없이 이 컴퓨터의 CPU에서 만들었습니다.</p></header><div class="grid"><section class="card st"><div class="top"><h3>Supertonic M1</h3><span class="tag">Supertonic 3 · 로컬 CPU · 무료</span></div><audio id="a-supertonic_M1" src="media/voices/supertonic_M1.mp3" controls preload="metadata"></audio><div class="lens"><span class="">3.3<small>/5.6초</small></span><span class="">6.4<small>/6.3초</small></span><span class="">3.1<small>/4.1초</small></span><span class="">2.0<small>/3.2초</small></span></div><p class="note">받아 적기 4문장 모두 원문과 일치</p></section><section class="card st"><div class="top"><h3>Supertonic M2</h3><span class="tag">Supertonic 3 · 로컬 CPU · 무료</span></div><audio id="a-supertonic_M2" src="media/voices/supertonic_M2.mp3" controls preload="metadata"></audio><div class="lens"><span class="">3.0<small>/5.6초</small></span><span class="">6.3<small>/6.3초</small></span><span class="">3.0<small>/4.1초</small></span><span class="">1.7<small>/3.2초</small></span></div><p class="note">받아 적기 4문장 모두 원문과 일치</p></section><section class="card st"><div class="top"><h3>Supertonic M3</h3><span class="tag">Supertonic 3 · 로컬 CPU · 무료</span></div><audio id="a-supertonic_M3" src="media/voices/supertonic_M3.mp3" controls preload="metadata"></audio><div class="lens"><span class="">2.6<small>/5.6초</small></span><span class="">5.5<small>/6.3초</small></span><span class="">2.6<small>/4.1초</small></span><span class="">1.7<small>/3.2초</small></span></div><p class="note">받아 적기 4문장 모두 원문과 일치</p></section><section class="card st"><div class="top"><h3>Supertonic M4</h3><span class="tag">Supertonic 3 · 로컬 CPU · 무료</span></div><audio id="a-supertonic_M4" src="media/voices/supertonic_M4.mp3" controls preload="metadata"></audio><div class="lens"><span class="">3.1<small>/5.6초</small></span><span class="">6.0<small>/6.3초</small></span><span class="">3.1<small>/4.1초</small></span><span class="">1.9<small>/3.2초</small></span></div><p class="note">받아 적기 4문장 모두 원문과 일치</p></section><section class="card st"><div class="top"><h3>Supertonic M5</h3><span class="tag">Supertonic 3 · 로컬 CPU · 무료</span></div><audio id="a-supertonic_M5" src="media/voices/supertonic_M5.mp3" controls preload="metadata"></audio><div class="lens"><span class="">3.2<small>/5.6초</small></span><span class="">6.6<small>/6.3초</small></span><span class="">3.2<small>/4.1초</small></span><span class="">2.0<small>/3.2초</small></span></div><p class="note">받아 적기 4문장 모두 원문과 일치</p></section></div></section><section class="group"><header><h2>Gemini API(중단)</h2><p class="m">무료 등급 하루 한도로 2종만 만들고 추가 호출을 멈췄습니다.</p></header><div class="grid"><section class="card gm"><div class="top"><h3>Gemini Charon</h3><span class="tag">Gemini TTS · gemini-3.8-flash-tts</span></div><audio id="a-gemini_Charon" src="media/voices/gemini_Charon.mp3" controls preload="metadata"></audio><div class="lens"><span class="">4.4<small>/5.6초</small></span><span class="over">15.5<small>/6.3초</small></span><span class="">3.8<small>/4.1초</small></span><span class="">3.4<small>/3.2초</small></span></div><p class="note warn">숫자 문장을 두 번 읽음 · 첫 문장 &quot;입력해야&quot;가 뭉개짐</p></section><section class="card gm"><div class="top"><h3>Gemini Algieba</h3><span class="tag">Gemini TTS · gemini-3.8-flash-tts</span></div><audio id="a-gemini_Algieba" src="media/voices/gemini_Algieba.mp3" controls preload="metadata"></audio><div class="lens"><span class="">5.1<small>/5.6초</small></span><span class="over">18.5<small>/6.3초</small></span><span class="">4.1<small>/4.1초</small></span><span class="">3.2<small>/3.2초</small></span></div><p class="note warn">숫자 문장이 18.5초로 길게 읽힘(반복 의심)</p></section></div></section><section class="group"><header><h2>비교 기준</h2><p class="m">지금 AI 내레이션 검토판에 들어 있는 여성 음성입니다.</p></header><div class="grid"><section class="card mt"><div class="top"><h3>MeloTTS 여성(기존)</h3><span class="tag">MeloTTS-Korean · 비교 기준</span></div><audio id="a-melotts_female" src="media/voices/melotts_female.mp3" controls preload="metadata"></audio><p class="note">현재 검토판에 쓰인 음성</p></section></div></section>
+<section><h2>음성별 이용 조건</h2><div class="tbl"><table>
+<tr><th>음성</th><th>비용</th><th>외부 공개 · 수업 활용</th><th>지켜야 할 조건</th></tr>
+<tr><td>Supertonic 3 M1~M5</td><td>무료(로컬 CPU)</td><td>가능. 모델 라이선스는 생성 음성에 대한 권리를 주장하지 않으며 상업 이용도 막지 않음</td><td>BigScience Open RAIL-M: 공개할 때 <b>AI로 만든 음성임을 밝힐 것</b>, 타인 사칭·허위 정보·차별 등 금지 용도에 쓰지 않을 것. 실행 SDK는 MIT</td></tr>
+<tr><td>Gemini Charon · Algieba</td><td>무료 등급(청구 0원)</td><td>가능. Google 생성형 AI 약관상 생성물은 이용자가 사용</td><td>Gemini API 약관·금지 용도 정책 준수. 무료 등급 입력·출력은 Google 제품 개선에 쓰일 수 있음. AI 음성 표기 권장</td></tr>
+<tr><td>MeloTTS 여성</td><td>무료(로컬)</td><td>가능</td><td>MIT 라이선스. AI 음성 표기 권장</td></tr>
+</table></div>
+<p class="m">지금은 파일 이름과 검토 페이지에만 "AI 내레이션" 표기가 있습니다. 영상을 공개할 때 게시글 소개 문구에 "내레이션은 AI 합성 음성"이라고 한 줄 적으면 세 음성의 조건을 모두 충족합니다(영상 재렌더링 불필요).</p></section>
+<section><h2>API 사용량과 비용</h2><div class="tbl"><table><tr><th>Gemini 호출</th><th>횟수</th><th>입력 토큰</th><th>출력 토큰</th><th>유료 단가 환산</th></tr><tr><td>비교 샘플(Charon · Algieba)</td><td>8</td><td>950</td><td>1,416</td><td>$0.0132</td></tr><tr><td>lite 모델 오선택 시도</td><td>6</td><td>693</td><td>3,942</td><td>$0.0240</td></tr><tr><td>프롬프트 시험</td><td>4</td><td>524</td><td>885</td><td>$0.0082</td></tr><tr><td>받아 적기 점검(flash-lite)</td><td>9</td><td>2,332</td><td>744</td><td>$0.0042</td></tr>
+<tr><td>합계</td><td>27</td><td>4,499</td><td>6,987</td><td>$0.0496</td></tr></table></div>
+<p class="m">Gemini는 무료 등급으로 호출해 <b>실제 청구는 0원</b>입니다(유료로 환산하면 약 $0.050, 약 69원). 사용자 지시에 따라 추가 호출은 멈췄습니다. Supertonic 5종과 받아 적기 재점검(로컬 Whisper)은 API를 쓰지 않아 비용이 없습니다.</p></section>
 </div>
 <script>document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true)</script>

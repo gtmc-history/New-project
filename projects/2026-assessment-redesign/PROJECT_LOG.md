@@ -764,6 +764,20 @@ projects/2026-assessment-redesign/
 - 비교 청취 페이지(1차, 3종 재생 가능 · 3종 생성 대기): https://claude.ai/artifact/S86zqA83ZAE38EvAhmh23t — 휴대폰 1열 배치, 한 음성 재생 시 다른 음성 자동 정지.
 - API 사용량(`release/voice_compare/usage_summary.json`): 음성 합성 18회(비교 샘플 8 · 실패한 lite 6 · 프롬프트 시험 4) + 받아 적기 9회. 유료 단가(입력 $0.50 · 음성 출력 $9.00 / 100만 토큰, 2026년 말까지) 환산 약 **$0.05(약 70원)**. 무료 등급 호출이라 **실제 청구 0원**. 남은 작업(3종 12회 + 20번 재생성 2회 = 14회) 예상 약 $0.03.
 
+### 16-5. 무료 남성 TTS로 전환 — Supertonic 3 (2026-11-30)
+- 사용자 지시: Gemini 한도 초기화 대기·유료 전환 없음. **Gemini 추가 호출 중단**(Sadaltager·Schedar·Orus 미제작). Charon·Algieba·MeloTTS 여성과 기존 페이지는 보존.
+- **Supertonic 3**(Hugging Face `Supertone/supertonic-3`, 공식 SDK `pip install supertonic` 1.3.1): 한국어(`lang='ko'`), 남성 프리셋 M1~M5, 로컬 CPU(onnxruntime), API 키·결제 없음.
+  - 모델 파일 382MB를 `/home/user/models/supertonic-3`에 받음(저장소 밖). 보존 저장소 github.com/supertone-oss-archive는 네트워크 정책으로 접속 불가(403)라 PyPI SDK 사용. 공식 저장소 주소는 SDK 메타데이터 기준 supertone-inc.
+  - 도구 `tools/audio/tts_supertonic.py`: `tts_cloud.py`와 같은 출력(문장별 48kHz 모노 `line_XX.wav`, 0.9초 간격 `sample.wav`), 숫자·약어 읽기 변환도 같음. 5종 생성 약 23초.
+  - 라이선스: 가중치 **BigScience Open RAIL-M** — 생성물 권리 주장 없음·상업 이용 제한 없음. 조건: 공개 시 **AI 생성임을 밝힐 것**((e)항), 사칭·허위정보 등 금지 용도 불가. SDK는 MIT.
+- 자동 점검: 로컬 Whisper(faster-whisper small, CPU · `tools/audio/check_whisper.py`, API 호출 없음). Supertonic 20문장 모두 원문과 일치(숫자 포함, 반복·누락 없음). Gemini Charon은 숫자 문장 반복과 첫 문장 "입력해야" 뭉개짐 재확인.
+- 문장 길이(문장 5·20·31·32, 배정 5.6·6.3·4.1·3.2초): M1 3.3·6.4·3.1·2.0 / M2 3.0·6.3·3.0·1.7 / M3 2.6·5.5·2.6·1.7 / M4 3.1·6.0·3.1·1.9 / M5 3.2·6.6·3.2·2.0 — 모두 배정 안팎.
+- 음량: 8종 모두 −18.4~−18.5 LUFS.
+- 그 밖의 무료 후보: Edge 브라우저 음성(InJoon 등)은 무료지만 공개 이용 조건이 분명하지 않아 넣지 않음. MeloTTS-Korean은 남성 화자 없음. 브루·CapCut·TTSMaker 전환은 Supertonic 실행에 성공해 불필요.
+- 통합 비교 페이지(같은 주소 갱신): https://claude.ai/artifact/S86zqA83ZAE38EvAhmh23t — Supertonic 5 · Gemini 2 · 여성 1, 문장 길이 표시, 음성별 이용 조건 표, 휴대폰 폭 확인(가로 넘침 없음).
+- 비용: Gemini 27회(합성 18 · 받아 적기 9), 무료 등급 실제 청구 0원(유료 환산 약 $0.05). Supertonic·Whisper는 로컬이라 0원.
+- **화자가 정해지면(전체 적용)**: Supertonic이면 `python3 tools/audio/tts_supertonic.py <M?> <폴더> subs.json all` → `make_narration.py`(문장 파일 배치만) → `subs_from_voice.py` → `make-subs.mjs` → `build-video.sh narrated`. 결과 파일 이름은 `…_AI내레이션_남성.mp4`. 공개 시 게시글에 "내레이션은 AI 합성 음성" 표기.
+
 ---
 
 ## 8. 결정·판정 기록
@@ -789,4 +803,5 @@ projects/2026-assessment-redesign/
 | 2026-11-30 | 5단계 | P0 수정 · 무음 원본 · 내레이션 없는 판 · 음악·효과음 · 자막 · 배포 준비 완료 / AI 내레이션판 보류(실행 권한 거부) | **사용자 최종 판정 대기 (체크포인트 5)** |
 | 2026-11-30 | 5단계 보완 | AI 내레이션판(MeloTTS-Korean 여성 화자, 임시 검토용) · 샘플 · 장면 대표 프레임 · 시간 배분표 제작. 영상 재렌더링 없음 | **사용자 판정 대기 (체크포인트 5)** — 사람 청취·실제 기기·공개 배포 미승인 |
 | 2026-11-30 | 5단계 보완 2 | 내레이션을 한국어 성인 남성 음성으로 변경, Gemini API 확정(3.8 Flash TTS 우선). 화자 3종 비교 샘플 도구 준비 | **사용자 지시** — 다음 세션에서 샘플 제작, 화자 선택 대기 |
-| 2026-11-30 | 5단계 보완 3 | 비교 화자 5종으로 확대. Charon·Algieba 제작, 무료 일일 한도(10회) 소진으로 Sadaltager·Schedar·Orus 대기 | **사용자 결정 대기** — 진행 방식(한도 초기화 대기 / 유료 전환), 화자 선택 |
+| 2026-11-30 | 5단계 보완 3 | 비교 화자 5종으로 확대. Charon·Algieba 제작, 무료 일일 한도(10회) 소진으로 Sadaltager·Schedar·Orus 대기 | 사용자 결정: Gemini 중단, 무료 TTS로 전환 |
+| 2026-11-30 | 5단계 보완 4 | Supertonic 3 남성 M1~M5 제작(로컬·무료), 8종 통합 비교 페이지·이용 조건 정리 | **사용자 화자 선택 대기** |
