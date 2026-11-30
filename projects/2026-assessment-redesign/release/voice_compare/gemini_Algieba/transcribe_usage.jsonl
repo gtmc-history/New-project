@@ -1,0 +1,4 @@
+{"model": "gemini-flash-lite-latest", "file": "line_05.wav", "prompt_tokens": 168, "output_tokens": 12}
+{"model": "gemini-flash-lite-latest", "file": "line_20.wav", "prompt_tokens": 501, "output_tokens": 61}
+{"model": "gemini-flash-lite-latest", "file": "line_31.wav", "prompt_tokens": 144, "output_tokens": 15}
+{"model": "gemini-flash-lite-latest", "file": "line_32.wav", "prompt_tokens": 119, "output_tokens": 10}

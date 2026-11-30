@@ -1,0 +1,68 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "usage_total": {
+  "calls": 8,
+  "in": 950,
+  "out": 1416,
+  "chars": 262
+ },
+ "est_cost_usd_samples": 0.0132,
+ "other_calls": {
+  "failed_lite": {
+   "calls": 6,
+   "in": 693,
+   "out": 3942,
+   "usd": 0.0239985
+  },
+  "prompt_trials": {
+   "calls": 4,
+   "in": 524,
+   "out": 885,
+   "usd": 0.008227
+  },
+  "transcribe_check": {
+   "calls": 9,
+   "in": 2332,
+   "out": 744,
+   "usd": 0.0041919999999999995
+  }
+ },
+ "est_cost_usd_all": 0.0496,
+ "rates_usd_per_1m": {
+  "in": 0.5,
+  "out": 9.0,
+  "lite_out": 6.0
+ },
+ "per_voice": {
+  "Charon": {
+   "calls": 4,
+   "in": 475,
+   "out": 659,
+   "chars": 131
+  },
+  "Algieba": {
+   "calls": 4,
+   "in": 475,
+   "out": 757,
+   "chars": 131
+  },
+  "Sadaltager": {
+   "calls": 0,
+   "in": 0,
+   "out": 0,
+   "chars": 0
+  },
+  "Schedar": {
+   "calls": 0,
+   "in": 0,
+   "out": 0,
+   "chars": 0
+  },
+  "Orus": {
+   "calls": 0,
+   "in": 0,
+   "out": 0,
+   "chars": 0
+  }
+ }
+}

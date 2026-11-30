@@ -751,6 +751,19 @@ projects/2026-assessment-redesign/
 5. 호출량·비용(`release/voice_compare/usage_summary.json`)을 이 장에 기록하고 커밋·푸시. 사용자 화자 선택을 기다린다.
 6. 화자가 정해지면: `tts_cloud.py gemini <화자> <폴더> subs.json all` → `make_narration.py`(문장 파일이 있으면 모델 없이 배치만) → `subs_from_voice.py` → `make-subs.mjs` → `build-video.sh narrated`. 파일 이름은 `…_AI내레이션_남성.mp4`처럼 기존 여성판과 구분한다.
 
+### 16-4. 비교 샘플 제작 1차 (2026-11-30, 화자 5종으로 확대 · 진행 중)
+- 사용자 지시로 비교 화자를 5종으로 확대: Charon · Algieba · Sadaltager · Schedar · Orus (+ 기존 여성 MeloTTS = 6종 비교).
+- `GEMINI_API_KEY` 등록 확인(값 미출력). 쓸 수 있는 TTS 모델: gemini-2.5-flash-preview-tts, gemini-2.5-pro-preview-tts, gemini-3.1-flash-tts-preview, **gemini-3.8-flash-tts(선택)**, gemini-3.8-flash-lite-tts.
+- 발견·수정한 문제
+  1. 모델 선택이 이름순이라 `gemini-3.8-flash-lite-tts`가 잘못 골라짐 → 정확히 `gemini-3.8-flash-tts`를 고르도록 수정.
+  2. 한국어 낭독 지시문을 음성으로 그대로 읽음(lite·3.8 Flash 모두, 문장당 20~30초) → 같은 내용을 영어 연출 노트(DIRECTOR'S NOTES + TRANSCRIPT)로 전달하니 해결.
+  3. 숫자 문장(20번)을 두 번 읽음(Charon 15.5초 · Algieba 18.5초) → 연출 노트에 "정확히 한 번만" 추가, 해당 파일은 `release/voice_compare/rejected/`로 보관, 한도 초기화 뒤 재생성.
+  4. **무료 등급 일일 한도: gemini-3.8-flash-tts 모델당 하루 10회.** Charon·Algieba까지 만들고 소진(429). 나머지 3종은 미제작.
+- 자동 점검(Whisper 미설치 → Gemini `gemini-flash-lite-latest`로 받아 적기, `tools/audio/check_transcribe.py`): 지시문 혼입 없음, 숫자·'코딩'·'기록' 원문대로. Charon 1번 문장 '입력해야'가 '욕해야'로 인식 → 사람 청취 확인 필요.
+- 음량: 세 파일 모두 −18.4~−18.5 LUFS로 맞춤.
+- 비교 청취 페이지(1차, 3종 재생 가능 · 3종 생성 대기): https://claude.ai/artifact/S86zqA83ZAE38EvAhmh23t — 휴대폰 1열 배치, 한 음성 재생 시 다른 음성 자동 정지.
+- API 사용량(`release/voice_compare/usage_summary.json`): 음성 합성 18회(비교 샘플 8 · 실패한 lite 6 · 프롬프트 시험 4) + 받아 적기 9회. 유료 단가(입력 $0.50 · 음성 출력 $9.00 / 100만 토큰, 2026년 말까지) 환산 약 **$0.05(약 70원)**. 무료 등급 호출이라 **실제 청구 0원**. 남은 작업(3종 12회 + 20번 재생성 2회 = 14회) 예상 약 $0.03.
+
 ---
 
 ## 8. 결정·판정 기록
@@ -776,3 +789,4 @@ projects/2026-assessment-redesign/
 | 2026-11-30 | 5단계 | P0 수정 · 무음 원본 · 내레이션 없는 판 · 음악·효과음 · 자막 · 배포 준비 완료 / AI 내레이션판 보류(실행 권한 거부) | **사용자 최종 판정 대기 (체크포인트 5)** |
 | 2026-11-30 | 5단계 보완 | AI 내레이션판(MeloTTS-Korean 여성 화자, 임시 검토용) · 샘플 · 장면 대표 프레임 · 시간 배분표 제작. 영상 재렌더링 없음 | **사용자 판정 대기 (체크포인트 5)** — 사람 청취·실제 기기·공개 배포 미승인 |
 | 2026-11-30 | 5단계 보완 2 | 내레이션을 한국어 성인 남성 음성으로 변경, Gemini API 확정(3.8 Flash TTS 우선). 화자 3종 비교 샘플 도구 준비 | **사용자 지시** — 다음 세션에서 샘플 제작, 화자 선택 대기 |
+| 2026-11-30 | 5단계 보완 3 | 비교 화자 5종으로 확대. Charon·Algieba 제작, 무료 일일 한도(10회) 소진으로 Sadaltager·Schedar·Orus 대기 | **사용자 결정 대기** — 진행 방식(한도 초기화 대기 / 유료 전환), 화자 선택 |

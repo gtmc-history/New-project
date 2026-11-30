@@ -27,7 +27,7 @@ SR = 48000
 STYLE = ('30~40대 한국인 남성 현직 교사가 동료 교사들에게 자신의 경험을 차분하게 이야기하듯 읽는다. '
          '신뢰감 있는 중저음, 자연스러운 한국어 억양. 광고 성우처럼 과장하지 않고, 뉴스 앵커처럼 딱딱하지 않으며, '
          '지나치게 감성적이지 않게. 숫자와 용어는 또박또박.')
-STYLE_EN = ('Read the Korean transcript below aloud. Speak only the transcript; never read these notes.\n'
+STYLE_EN = ('Read the Korean transcript below aloud. Speak only the transcript, exactly once; never read these notes and never repeat the transcript.\n'
             "### DIRECTOR'S NOTES\n"
             'Speaker: a Korean male schoolteacher in his 30s-40s, calmly telling fellow teachers about his own experience.\n'
             'Voice: trustworthy, warm mid-low pitch, natural Korean intonation.\n'
