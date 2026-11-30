@@ -1,0 +1,4 @@
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 30, "prompt_tokens": 113, "output_tokens": 106, "total_tokens": 219}
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 51, "prompt_tokens": 135, "output_tokens": 383, "total_tokens": 518}
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 30, "prompt_tokens": 116, "output_tokens": 90, "total_tokens": 206}
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 20, "prompt_tokens": 111, "output_tokens": 80, "total_tokens": 191}

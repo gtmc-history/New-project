@@ -1,0 +1,14 @@
+GEMINI_API_KEY: 있음(값은 출력하지 않음)
+TTS 모델: gemini-2.5-flash-preview-tts, gemini-2.5-pro-preview-tts, gemini-3.1-flash-tts-preview, gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts
+선택 모델: gemini-3.8-flash-tts
+05  4.39s / slot  5.60s  이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?
+20 15.46s / slot  6.30s  11월 28일 기준, 제출 전 검사 이력 642건, AI 검토 기록 515행.
+31  3.76s / slot  4.10s  저는 개발자가 되기 위해 코딩을 시작한 것이 아닙니다.
+32  3.36s / slot  3.20s  교사이기 때문에 코딩을 시작했습니다.
+sample.wav 30.57 s
+05  5.11s / slot  5.60s  이미 있는 정보를 왜 사람이 계속 다시 입력해야 할까?
+20 18.45s / slot  6.30s  11월 28일 기준, 제출 전 검사 이력 642건, AI 검토 기록 515행.
+31  4.13s / slot  4.10s  저는 개발자가 되기 위해 코딩을 시작한 것이 아닙니다.
+32  3.15s / slot  3.20s  교사이기 때문에 코딩을 시작했습니다.
+sample.wav 34.44 s
+  HTTP 429 — 33186초 뒤 다시 시도

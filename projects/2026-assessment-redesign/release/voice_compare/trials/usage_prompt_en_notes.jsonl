@@ -1,0 +1,2 @@
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 30, "prompt_tokens": 113, "output_tokens": 95, "total_tokens": 208}
+{"model": "gemini-3.8-flash-tts", "voice": "Charon", "chars": 51, "prompt_tokens": 135, "output_tokens": 203, "total_tokens": 338}
