@@ -11,10 +11,12 @@
 | Noto Serif KR | npm `@fontsource/noto-serif-kr@5` (Google) | SIL OFL 1.1 — `vendor/fonts/OFL-NotoSerifKR.txt` | 패키지 LICENSE (2026-11-30) |
 | 문서 속 수치 | 가상 데이터(재현 화면). 운영 기록 4개(642·515·57·57/57)만 2026.11.28. 조회 실제 집계값 | — | — |
 
-## AI 내레이션(준비했으나 아직 사용하지 않음)
+## AI 내레이션(AI내레이션판에만 사용 · 임시 검토용)
 | 자산 | 출처 | 이용 조건 | 확인 |
 |---|---|---|---|
 | MeloTTS 코드 | github.com/myshell-ai/MeloTTS | MIT | 저장소 LICENSE (2026-11-30) |
 | MeloTTS-Korean 음성 모델(화자 KR 1종) | huggingface.co/myshell-ai/MeloTTS-Korean | MIT | 모델 카드 (2026-11-30) |
 | kykim/bert-kor-base(한국어 문맥 특징) | huggingface.co/kykim/bert-kor-base · 원 저장소 github.com/kiyoungkim1/LMkor | Apache-2.0(원 저장소 README·LICENSE 기준, 모델 카드에는 표기 없음) | 2026-11-30 |
-- 실제 사람의 목소리를 복제하지 않는다. 사용하게 되면 영상 설명과 엔딩 정보에 "AI 합성 내레이션(MeloTTS)"을 표시한다.
+- 실제 사람의 목소리를 복제하지 않았다(모델에 든 기본 화자 KR 1종만 사용, 참조 음성 입력 없음).
+- 공개하게 되면 영상 설명에 "내레이션: AI 합성 음성(MeloTTS-Korean, MIT)"을 표시한다. 영상 안 엔딩 표기는 아직 넣지 않았다(새 화면 요소는 체크포인트 5 승인 뒤).
+- 내레이션 없는 판·웹 본편에는 AI 음성이 들어 있지 않다.

@@ -12,11 +12,23 @@ MELO, OUT, SUBS_JSON = sys.argv[1:4]
 sys.path.insert(0, MELO)
 os.makedirs(OUT, exist_ok=True)
 
-# 한국어 이외 언어 모듈을 불러오지 않도록(일본어 사전 등 불필요한 다운로드 방지) 정리 모듈을 한국어 전용으로 바꾼다
-import melo.text.cleaner as cleaner_mod  # noqa
-from melo.text import korean
-cleaner_mod.language_module_map = {'KR': korean}
-from melo.api import TTS
+def load_tts():
+    """MeloTTS를 필요할 때만 불러온다(문장 파일이 모두 있으면 — 예: 외부 녹음 — 모델 없이 배치만 한다)"""
+    # 한국어 이외 언어 모듈을 불러오지 않도록(일본어 사전 등 불필요한 다운로드 방지) 정리 모듈을 한국어 전용으로 바꾼다
+    import types
+    def _unused(*a, **k): raise RuntimeError('한국어 이외 언어는 사용하지 않음')
+    for _m in ['chinese', 'japanese', 'english', 'chinese_mix', 'french', 'spanish',
+               'chinese_bert', 'english_bert', 'spanish_bert', 'french_bert']:  # 한국어만 쓰므로 다른 언어 모듈은 빈 모듈로 대신한다
+        _mod = types.ModuleType('melo.text.' + _m); _mod.get_bert_feature = _unused
+        sys.modules['melo.text.' + _m] = _mod
+    # 영어 발음 사전(cmudict)은 쓰지 않는다: 읽기용 표기에서 영문·숫자를 모두 한글로 바꾸므로 빈 사전으로 대신한다
+    import nltk.corpus
+    nltk.corpus.cmudict = types.SimpleNamespace(dict=lambda: {})
+    import melo.text.cleaner as cleaner_mod  # noqa
+    from melo.text import korean
+    cleaner_mod.language_module_map = {'KR': korean}
+    from melo.api import TTS
+    return TTS
 
 READ = [  # 화면·자막은 원문, 음성만 읽기용 표기
     (r'11월 28일', '십일월 이십팔일'), (r'642건', '육백사십이 건'), (r'515행', '오백십오 행'), (r'57개', '오십칠 개'),
@@ -27,18 +39,29 @@ def reading(s):
     return s
 
 subs = json.load(open(SUBS_JSON, encoding='utf-8'))  # [[start, end, text, opts], ...]
-model = TTS(language='KR', device='cpu'); spk = model.hps.data.spk2id['KR']; SR_IN = model.hps.data.sampling_rate
+# 샘플 모드: 네 번째 인자 'sample:4,19,30,31' → 해당 문장만 합성해 0.9초 간격으로 이은 sample.wav를 만든다
+SAMPLE = [int(x) for x in sys.argv[4].split(':', 1)[1].split(',')] if len(sys.argv) > 4 and sys.argv[4].startswith('sample:') else None
+model = None
 SR = 48000; TOTAL = 220.0
 clips = []
 for i, (a, b, text, *_) in enumerate(subs):
+    if SAMPLE is not None and i not in SAMPLE: clips.append(None); continue
     p = os.path.join(OUT, f'line_{i + 1:02d}.wav')
     if not os.path.exists(p):
+        if model is None: model = load_tts()(language='KR', device='cpu'); spk = model.hps.data.spk2id['KR']
         tmp = p + '.raw.wav'; model.tts_to_file(reading(text), spk, tmp, speed=0.97, quiet=True)
         # 48kHz로 변환 + 앞뒤 무음 정리(문장 사이 여백은 배치 단계에서 준다)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
                         '-ar', str(SR), '-ac', '1', p], check=True); os.remove(tmp)
     with wave.open(p) as w: x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float32) / 32768
     clips.append(x); print(f'{i + 1:02d} {len(x) / SR:5.2f}s / slot {b - a:5.2f}s  {text}', flush=True)
+
+if SAMPLE is not None:
+    gap = np.zeros(int(SR * 0.9), np.float32); parts = []
+    for i in SAMPLE: parts += [clips[i], gap]
+    x = np.concatenate(parts); x = x / (np.max(np.abs(x)) or 1) * 0.85; st = np.stack([x, x], 1)
+    with wave.open(os.path.join(OUT, 'sample.wav'), 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype('<i2').tobytes())
+    print('sample.wav', round(len(x) / SR, 2), 's'); sys.exit(0)
 
 # 배치: 원래 시작 시각을 지키되, 길면 뒤 무음(다음 문장 0.35초 전까지) → 앞 무음(이전 문장 끝 0.35초 뒤까지)을 쓴다
 GAP = 0.35; MIN_PAUSE = {  # 사용자 지정: 마지막 두 핵심 문장 앞뒤 여백

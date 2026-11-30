@@ -32,9 +32,11 @@ fi
 
 if [ "$mode" = narrated ]; then
   NAR="$2"; ASS="$3"; OUT="$4"
-  # 내레이션이 나올 때 음악을 자동으로 낮춘다(사이드체인 압축). 내레이션 > 효과음 > 음악
+  # 내레이션 중심 혼합: 내레이션 > 효과음 > 음악
+  #  - 음악: 목소리 대역(2.5kHz)을 3dB 비우고, 내레이션이 나올 때 크게 낮춘다(사이드체인 6:1)
+  #  - 효과음: 내레이션과 겹칠 때만 가볍게 낮춘다(3:1) — 목소리를 가리지 않게
   ffmpeg -hide_banner -loglevel error -y -i "$M" -i "$NAR" -i "$MUS" -i "$SFX" \
-    -filter_complex "[0:v]$(printf "$VF" "$ASS")[v];[1:a]asplit=2[n][sc];[2:a]volume=0.55[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=500[m];[3:a]volume=0.7[s];[n][m][s]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" \
+    -filter_complex "[0:v]$(printf "$VF" "$ASS")[v];[1:a]asplit=3[n][sc][sc2];[2:a]volume=0.55,equalizer=f=2500:t=q:w=1:g=-3[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=500[m];[3:a]volume=0.7[s0];[s0][sc2]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=300[s];[n][m][s]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" \
     -map "[v]" -map "[a]" "${ENC[@]}" "$OUT"
   echo "$OUT"; exit 0
 fi
