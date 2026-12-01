@@ -1,0 +1,118 @@
+<title>M2·M3 내레이션 비교</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 레이아웃: 휴대폰은 영상 두 개를 위아래로, 넓은 화면은 나란히. 위쪽에 바로가기, 아래에 점검 결과와 파일 */
+:root {
+  --bg:#f2efe8; --panel:#fffcf6; --ink:#1d1d1b; --muted:#68645c; --rule:#dad3c6; --accent:#1d7a72; --accent-ink:#ffffff; --m2:#2f5d8a; --m3:#8a5a2f; --ok:#2f7a45;
+  --sans:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17191b; --panel:#202326; --ink:#ece7dc; --muted:#a39e93; --rule:#363a3e; --accent:#6cc2b8; --accent-ink:#0f1a19; --m2:#86b4e0; --m3:#e0b386; --ok:#7cc792; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#17191b; --panel:#202326; --ink:#ece7dc; --muted:#a39e93; --rule:#363a3e; --accent:#6cc2b8; --accent-ink:#0f1a19; --m2:#86b4e0; --m3:#e0b386; --ok:#7cc792; color-scheme:dark; }
+body { background:var(--bg); color:var(--ink); font:400 16px/1.65 var(--sans); margin:0; }
+.wrap { max-width:1120px; margin:0 auto; padding-block:28px 72px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:grid; gap:32px; }
+.wrap > * { min-width:0; }
+h1 { font:700 clamp(25px,4.6vw,38px)/1.2 var(--sans); margin:0; letter-spacing:-.03em; text-wrap:balance; }
+h2 { font:700 19px/1.35 var(--sans); margin:0 0 10px; letter-spacing:-.01em; }
+.m { color:var(--muted); font-size:14.5px; margin:6px 0 0; max-width:68ch; }
+.players { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:820px) { .players { grid-template-columns:1fr; } }
+.pl { background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:12px; display:grid; gap:10px; min-width:0; }
+.pl.on { outline:2px solid var(--accent); outline-offset:-1px; }
+.pl header { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.pl h3 { margin:0; font:700 18px/1.3 var(--sans); }
+.pl[data-v="M2"] h3 { color:var(--m2); } .pl[data-v="M3"] h3 { color:var(--m3); }
+.pl .d { font-size:13px; color:var(--muted); }
+video { width:100%; aspect-ratio:16/9; max-width:100%; background:#000; border-radius:4px; display:block; }
+button { font:600 14.5px/1 var(--sans); color:var(--ink); background:transparent; border:1px solid var(--rule); border-radius:999px; padding:11px 14px; min-height:44px; cursor:pointer; }
+button:hover { border-color:var(--accent); } button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.swap { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); justify-self:start; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chips button { font-variant-numeric:tabular-nums; }
+.chips small { color:var(--muted); font-weight:500; margin-left:6px; }
+.tbl { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px; }
+th, td { text-align:left; padding:10px 8px; border-top:1px solid var(--rule); vertical-align:top; } th { color:var(--muted); font-weight:500; }
+td.ok { color:var(--ok); font-weight:600; white-space:nowrap; }
+.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+ul { margin:0; padding-left:1.2em; display:grid; gap:6px; } code { font-size:13px; overflow-wrap:anywhere; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="m">5단계 · 내레이션 최종 화자 선택</p>
+    <h1>Supertonic M2 · M3 완성 영상 비교</h1>
+    <p class="m">두 영상은 화면·자막 모양·음악·효과음·혼합 설정이 모두 같고 목소리만 다릅니다. 하나를 재생하면 다른 영상은 멈춥니다. 영상 아래 버튼을 누르면 지금 지점부터 다른 화자로 이어 들을 수 있습니다. 미리보기는 휴대폰용 720p이고, 최종본은 1080p로 따로 보관했습니다.</p>
+  </header>
+
+  <section class="players" aria-label="영상">
+    <article class="pl on" data-v="M2">
+      <header><h3>M2</h3><span class="d">깊고 묵직한 다큐멘터리형 · 말속도가 M3보다 약 15% 느림</span></header>
+      <video id="vM2" src="media/review_M2_720p.mp4" poster="media/review_poster.jpg" controls playsinline preload="metadata"></video>
+      <button class="swap" data-to="M3" type="button">같은 지점을 M3로 듣기</button>
+    </article>
+    <article class="pl" data-v="M3">
+      <header><h3>M3</h3><span class="d">자신감 있는 전문가 발표형 · 문장 끝 여유가 더 김</span></header>
+      <video id="vM3" src="media/review_M3_720p.mp4" poster="media/review_poster.jpg" controls playsinline preload="metadata"></video>
+      <button class="swap" data-to="M2" type="button">같은 지점을 M2로 듣기</button>
+    </article>
+  </section>
+
+  <section>
+    <h2>장면 바로가기</h2>
+    <div class="chips" id="scenes">
+      <button type="button" data-t="0">01<small>0:00 교무실의 반복</small></button>
+      <button type="button" data-t="30">02<small>0:30 검토에서 예방으로</small></button>
+      <button type="button" data-t="70">03<small>1:10 점수에도 규칙</small></button>
+      <button type="button" data-t="100">04<small>1:40 도구가 시스템이 되다</small></button>
+      <button type="button" data-t="145">05<small>2:25 숫자와 의미</small></button>
+      <button type="button" data-t="185">06<small>3:05 다시, 교사의 일</small></button>
+    </div>
+    <p class="m">마지막으로 재생한 영상(테두리 표시)이 그 지점부터 재생됩니다.</p>
+  </section>
+
+  <section>
+    <h2>들어 볼 곳</h2>
+    <div class="chips">
+      <button type="button" data-t="117">1:57<small>숫자 문장 · 642건 · 515행</small></button>
+      <button type="button" data-t="123.5">2:04<small>57이 뜨는 순간(여성판은 4.5초 늦었음)</small></button>
+      <button type="button" data-t="105">1:45<small>"시험 준비에서" 발음</small></button>
+      <button type="button" data-t="173">2:53<small>바이브코딩</small></button>
+      <button type="button" data-t="197.5">3:18<small>마지막 두 문장</small></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>자동 점검 결과</h2>
+    <div class="tbl"><table>
+      <tr><th>항목</th><th>M2</th><th>M3</th><th>방법</th></tr>
+      <tr><td>발음·반복·누락(33문장)</td><td class="ok">33/33 통과</td><td class="ok">33/33 통과</td><td>로컬 Whisper로 문장마다 받아 적어 원문과 비교. 반복·누락 의심 0건</td></tr>
+      <tr><td>사람이 확인할 곳</td><td>18번 "준비에서"가 "준비해서"로 인식</td><td>18번 같음 · 21번 "57개"가 "57개의"로 인식</td><td>받아 적기 착오일 수 있어 청취 확인</td></tr>
+      <tr><td>SCENE 04 음성 지연</td><td class="ok">해소</td><td class="ok">해소</td><td>여성판 642 문장 +1.8초 · 57개 +4.5초 · 다음 문장 +3.0초 → 두 화자 모두 원래 시각(±0.04초)</td></tr>
+      <tr><td>원래 시간표와 차이</td><td class="num">최대 +0.12초(32번, 마지막 문장 앞 여백 규칙)</td><td class="num">0초</td><td>33문장 모두 배정 시간 안에 끝남</td></tr>
+      <tr><td>음성 ↔ 자막 시작</td><td class="num">최대 20ms</td><td class="num">최대 10ms</td><td>내레이션 트랙의 실제 소리 시작과 자막 시작 비교</td></tr>
+      <tr><td>음성 ↔ 영상</td><td class="num">0ms</td><td class="num">0ms</td><td>내레이션 트랙과 완성 영상 음향의 상호상관</td></tr>
+      <tr><td>음량 조건</td><td colspan="2" class="num">내레이션 −16.0 LUFS · 피크 −1.5 dBTP로 같게 맞춘 뒤, 같은 음악·효과음 혼합 → 완성본 둘 다 −16.3 LUFS(여성판과 같음)</td><td>EBU R128 측정</td></tr>
+      <tr><td>영상 규격</td><td colspan="2" class="num">1920×1080 · 30fps · 6,600프레임 · 220.000초 · 17MB</td><td>무음 원본에 음향·자막만 입힘(프레임 재렌더링 없음)</td></tr>
+    </table></div>
+    <p class="m">모두 자동 점검이며 사람이 들어서 확인한 결과는 아닙니다.</p>
+  </section>
+
+  <section>
+    <h2>보관 파일</h2>
+    <ul class="m">
+      <li>1080p 최종본: <code>release/2026_교사가_학교의_일을_다시_설계하다_AI내레이션_남성M2.mp4</code> · <code>…_남성M3.mp4</code></li>
+      <li>내레이션 음원: <code>release/ai_narration_M2/narration_M2.flac</code> · <code>release/ai_narration_M3/narration_M3.flac</code>(음악 없이 목소리만, 220초)</li>
+      <li>같은 폴더에 문장별 음원(<code>lines/</code>), 자막(SRT·영상용 ASS), 문장별 실제 시각, 점검표(<code>verify_lines.csv</code>)</li>
+      <li>기존 여성판과 내레이션 없는 판은 그대로 둠</li>
+    </ul>
+    <p class="m">Supertonic 3 음성은 공개할 때 AI로 만든 음성임을 밝혀야 합니다(모델 라이선스 BigScience Open RAIL-M). 게시글에 "내레이션은 AI 합성 음성(Supertonic 3)"이라고 한 줄 적으면 됩니다.</p>
+  </section>
+</div>
+
+<script>
+const V = { M2: document.getElementById('vM2'), M3: document.getElementById('vM3') };
+let active = 'M2';
+function mark(v) { active = v; document.querySelectorAll('.pl').forEach(p => p.classList.toggle('on', p.dataset.v === v)); }
+for (const [k, el] of Object.entries(V)) el.addEventListener('play', () => { mark(k); for (const [k2, o] of Object.entries(V)) if (k2 !== k) o.pause(); });
+function go(v, t) { const el = V[v]; mark(v); try { el.currentTime = t; } catch (e) {} const p = el.play(); if (p && p.catch) p.catch(() => {}); el.closest('.pl').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+document.querySelectorAll('.swap').forEach(b => b.addEventListener('click', () => { const from = b.closest('.pl').dataset.v; const t = V[from].currentTime; V[from].pause(); go(b.dataset.to, t); }));
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => go(active, parseFloat(b.dataset.t))));
+</script>
