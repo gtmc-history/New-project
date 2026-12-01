@@ -4,7 +4,10 @@
 | 파일 | 내용 |
 |---|---|
 | `2026_교사가_학교의_일을_다시_설계하다_내레이션없음.mp4` | 완성 영상(자막 · 배경음악 · 효과음, 음성 없음) |
-| `2026_교사가_학교의_일을_다시_설계하다_AI내레이션.mp4` | AI 내레이션판(임시 검토용 · MeloTTS-Korean 여성 화자 · 사람 청취 검토 전) |
+| `2026_교사가_학교의_일을_다시_설계하다_AI내레이션_남성M2.mp4` | **AI 내레이션 확정판**(Supertonic 3 남성 화자 M2 · 1080p · 2026-12-01 사용자 확정) |
+| `ai_narration_M2/` | 확정판 개별 트랙: `narration_M2.flac`(음성만, 220초) · `lines/`(문장별) · `subtitles_M2.srt`/`subtitles_M2_burn.ass` · `narration_timing.json` · `verify_lines.csv`(자동 검증표) |
+| `2026_교사가_학교의_일을_다시_설계하다_AI내레이션_남성M3.mp4` · `ai_narration_M3/` | 비교용 보존(Supertonic 3 M3, 채택 안 함) |
+| `2026_교사가_학교의_일을_다시_설계하다_AI내레이션.mp4` | 비교용 보존(MeloTTS-Korean 여성 화자, 채택 안 함 · SCENE 04 음성 지연 있음) |
 | `ai_narration/` | AI판 개별 트랙: `narration_ai.flac`(음성만, 220초) · `AI내레이션_샘플.m4a`(문장 3유형 샘플) · `subtitles_ai.srt`/`subtitles_ai_burn.ass`(AI 음성에 맞춘 자막) · `narration_ai_timing.json`(문장별 실제 시각) |
 | `scenes/`, `scenes_contact_sheet.jpg` | 장면 6개 대표 프레임(개별 1280×720)과 한 장 모음 |
 | `REVIEW_TABLES.md` | 장면별 시작·끝·핵심 메시지 · 최종 대본 · 문장별 시간 배분표(본인 녹음용)와 AI판 실제 시각 |
